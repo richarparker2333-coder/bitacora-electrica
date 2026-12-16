@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bitácora Eléctrica</title>
+<meta name="claude:search" content="Bitácora eléctrica para el celular: guarda mediciones de voltaje, corriente, resistencia, potencia y temperatura de equipos, organizadas día por día. Incluye ejemplos listos para guardar, una calculadora de ley de Ohm, noticias recientes de electricidad, datos curiosos y videos cortos tipo reels. Parecida a una libreta de mantenimiento industrial.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bitácora">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" id="touch" href="">
+<style>
+:root{
+  --bg:#eceff1;--surface:#fff;--ink:#16202b;--muted:#5d6b78;--line:#d5dbe0;
+  --wire:#1d5fbf;--wire-ink:#fff;--vol:#f2b705;--gnd:#1d8a58;--danger:#c23b2e;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c;--surface:#1a232c;--ink:#e8edf1;--muted:#93a1ad;--line:#2b3742;
+  --wire:#6aa3ff;--wire-ink:#0b1220;--vol:#f2b705;--gnd:#4cc38a;--danger:#ff7a6b;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#10161c;--surface:#1a232c;--ink:#e8edf1;--muted:#93a1ad;--line:#2b3742;
+  --wire:#6aa3ff;--wire-ink:#0b1220;--vol:#f2b705;--gnd:#4cc38a;--danger:#ff7a6b;color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Barlow Semi Condensed","SF Pro Rounded",-apple-system,"Arial Narrow",sans-serif}
+#app{max-width:560px;margin:0 auto;min-height:100%;padding:0 16px 96px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+h1{font-size:26px;margin:0;font-weight:700;letter-spacing:.2px}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--muted);font-family:-apple-system,sans-serif}
+.bolt{width:36px;height:36px;border-radius:10px;background:var(--vol);display:grid;place-items:center}
+.bolt svg{width:20px;height:20px}
+.daynav{display:flex;align-items:center;gap:8px;margin:6px 0 14px}
+.daynav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px}
+.daynav .d{flex:1;text-align:center;font-weight:600}
+.daynav .d span{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{flex:none;padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.chip b{font-variant-numeric:tabular-nums}
+.entry{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--wire);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.entry .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.entry .t{font-size:14px;color:var(--muted)}
+.entry .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.entry .v small{font-size:16px;font-weight:600;color:var(--muted)}
+.entry .eq{font-weight:600}
+.entry .nota{color:var(--muted);font-size:14px;margin-top:2px}
+.entry .acts{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:var(--muted)}
+.link{background:none;border:0;color:var(--danger);font-size:14px;padding:8px 0 8px 12px}
+.empty{text-align:center;color:var(--muted);padding:34px 12px;border:1px dashed var(--line);border-radius:14px}
+.btn{display:block;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--wire);color:var(--wire-ink);font-size:16px;font-weight:600;margin-top:10px}
+.btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--danger);color:#fff}
+.btn.sm{display:inline-block;width:auto;min-height:40px;padding:0 14px;margin:8px 0 0;font-size:15px}
+.fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:18px;border:0;background:var(--vol);color:#16202b;font-size:32px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.fab{transition:bottom .25s ease}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet form,.sheet .box{background:var(--surface);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow-y:auto}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:8px 12px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+h2{font-size:22px;margin:4px 0 12px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ex .h{font-weight:600}.ex .m{color:var(--muted);font-size:14px}
+.ex .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.calc .f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 8px}
+.msg{min-height:22px;color:var(--gnd);font-weight:600;font-size:14px;margin-top:8px}
+.msg.err{color:var(--danger)}
+.news a{color:var(--wire);font-weight:600}
+.ex.n{display:grid;grid-template-columns:64px 1fr;column-gap:12px}
+.thumb{grid-row:1/span 3;width:64px;height:64px;border-radius:12px;background:var(--bg);color:var(--wire);display:grid;place-items:center}
+.thumb svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cur{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--vol);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.cur .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg);color:var(--muted);margin-bottom:6px}
+.cur .h{font-weight:700;font-size:17px;margin-bottom:4px}
+.cur p{margin:0 0 6px}
+.cur .src{font-size:13px;color:var(--muted)}
+.reels{height:70vh;height:calc(100dvh - 300px);min-height:340px;overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:16px;background:#000;margin-top:10px}
+.reel{height:100%;scroll-snap-align:start;position:relative}
+.reel video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.reel .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));font-weight:600;pointer-events:none}
+.reel .cap span{display:block;font-weight:400;font-size:13px;opacity:.85}
+.reel .x{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:99px;padding:8px 12px;font-size:13px}
+details.fg{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.fg summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:600;cursor:pointer;list-style:none}
+details.fg summary::-webkit-details-marker{display:none}
+details.fg summary::after{content:'+';font-size:22px;color:var(--muted)}
+details.fg[open] summary::after{content:'−'}
+.fm{padding:10px 14px;border-top:1px solid var(--line)}
+.fm .n{font-size:14px;color:var(--muted)}
+.fm .fx{font-family:ui-serif,Georgia,serif;font-size:20px;font-weight:600;margin:2px 0;overflow-x:auto;white-space:nowrap}
+.fm .nt{font-size:14px;color:var(--muted)}
+.gl{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.gl b{font-family:ui-serif,Georgia,serif;font-size:19px}
+.symgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sy{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px}
+.sy svg{width:56px;height:28px;flex:none;fill:none;stroke:var(--wire);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.home{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--ink);font:inherit;min-height:158px}
+.tile .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--vol);color:#16202b}
+.tile .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-size:18px}
+.tile span{font-size:13px;color:var(--muted);line-height:1.35}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px 0 8px;margin:0 0 4px -8px;background:none;border:0;color:var(--wire);font-size:17px;font-weight:600}
+@keyframes inR{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#app{overflow-x:clip}
+#view.in-r{animation:inR .34s cubic-bezier(.22,.8,.3,1)}
+#view.in-l{animation:inL .34s cubic-bezier(.22,.8,.3,1)}
+.sheet.on{animation:fadeIn .2s ease-out}
+.sheet.on form,.sheet.on .box{animation:sheetUp .32s cubic-bezier(.22,.8,.3,1)}
+.tile{transition:transform .15s ease}
+.tile:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){#view.in-r,#view.in-l,.sheet.on,.sheet.on form,.sheet.on .box{animation:none}.tile{transition:none}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;display:none;z-index:30}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Bitácora Eléctrica<small>Tus mediciones, día por día</small></h1>
+    <div class="bolt"><svg viewBox="0 0 24 24" fill="#16202b"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<button class="fab" id="fab" aria-label="Agregar medición">+</button>
+
+
+<div class="sheet" id="sheet">
+  <form id="form" autocomplete="off">
+    <h2 id="ftitle">Nueva medición</h2>
+    <label for="f-tipo">Tipo de dato</label>
+    <select id="f-tipo"></select>
+    <div class="row">
+      <div><label for="f-valor">Valor</label><input id="f-valor" type="text" inputmode="decimal" placeholder="220" required></div>
+      <div><label for="f-unidad">Unidad</label><input id="f-unidad" type="text"></div>
+    </div>
+    <label for="f-eq">Equipo o ubicación</label>
+    <input id="f-eq" type="text" placeholder="Motor bomba 2, tablero A">
+    <label for="f-nota">Nota</label>
+    <textarea id="f-nota" rows="2" placeholder="Opcional: condiciones de la medición"></textarea>
+    <div class="msg err" id="f-err"></div>
+    <button class="btn" type="submit">Guardar medición</button>
+    <button class="btn alt" type="button" id="f-cancel">Cancelar</button>
+  </form>
+</div>
+
+<div class="sheet" id="sym"><div class="box"><div id="symbody"></div><button class="btn" id="symclose" type="button">Cerrar</button></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var TIPOS = {
+    "Voltaje":["V"],"Corriente":["A"],"Resistencia":["Ω"],"Potencia":["W"],
+    "Factor de potencia":[""],"Frecuencia":["Hz"],"Temperatura":["°C"],
+    "Aislamiento":["MΩ"],"Velocidad":["rpm"],"Otro":[""]
+  };
+  var EJEMPLOS = [
+    {tipo:"Voltaje",valor:"220",unidad:"V",equipo:"Tablero principal, L1-L2",nota:"Medido con multímetro en vacío"},
+    {tipo:"Corriente",valor:"13.5",unidad:"A",equipo:"Motor trifásico 5 HP",nota:"Placa: 13.8 A. Sin sobrecarga"},
+    {tipo:"Resistencia",valor:"2.4",unidad:"Ω",equipo:"Bobinado U-V de motor",nota:"Motor desconectado y sin tensión"},
+    {tipo:"Aislamiento",valor:"850",unidad:"MΩ",equipo:"Motor bomba 2",nota:"Megóhmetro a 500 V, 1 minuto"},
+    {tipo:"Factor de potencia",valor:"0.86",unidad:"",equipo:"Línea de compresor",nota:"Revisar banco de capacitores si baja de 0.85"},
+    {tipo:"Temperatura",valor:"58",unidad:"°C",equipo:"Rodamiento lado carga",nota:"Termómetro infrarrojo"}
+  ];
+  var KEY="bitacora-electrica-v1";
+  var data=[], tab="home", day=hoy(), editId=null;
+
+  function hoy(){var d=new Date();return fmtKey(d)}
+  function fmtKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function keyToDate(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function load(){try{var r=localStorage.getItem(KEY);data=r?JSON.parse(r):[]}catch(e){data=[]}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("No se pudo guardar en este navegador")}}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function toast(t){var el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){el.style.display="none"},2200)}
+  function hora(ts){return new Date(ts).toLocaleTimeString("es-HN",{hour:"2-digit",minute:"2-digit"})}
+  function nice(k){var d=keyToDate(k);return d.toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long"})}
+  function add(o,k){
+    var d=k?keyToDate(k):new Date(); var now=new Date();
+    d.setHours(now.getHours(),now.getMinutes(),now.getSeconds());
+    data.push({id:Date.now()+Math.random().toString(16).slice(2,6),ts:d.toISOString(),day:fmtKey(d),tipo:o.tipo,valor:o.valor,unidad:o.unidad,equipo:o.equipo,nota:o.nota});
+    save();
+  }
+
+  function render(){
+    var changed=render.last!==tab;
+    if(changed){window.scrollTo(0,0);render.last=tab}
+    document.getElementById("fab").style.display=tab==="dia"?"block":"none";
+    var v=document.getElementById("view");
+    if(tab==="home")v.innerHTML=vistaHome();
+    else if(tab==="dia")v.innerHTML=vistaDia();
+    else if(tab==="ej")v.innerHTML=vistaEj();
+    else if(tab==="not")v.innerHTML=vistaNot();
+    else if(tab==="dat")v.innerHTML=vistaDat();
+    else if(tab==="reel")v.innerHTML=vistaReel();
+    else v.innerHTML=vistaCalc();
+    if(tab!=="home")v.innerHTML='<button class="back" data-home="1" type="button">‹ Inicio</button>'+v.innerHTML;
+    if(changed&&render.ran){v.classList.remove("in-r","in-l");void v.offsetWidth;v.classList.add(tab==="home"?"in-l":"in-r")}
+    render.ran=true;
+    if(tab==="calc")bindCalc();
+    if(tab==="reel")bindReels();
+  }
+
+  function vistaDia(){
+    var list=data.filter(function(e){return e.day===day}).sort(function(a,b){return a.ts<b.ts?1:-1});
+    var counts={};list.forEach(function(e){counts[e.tipo]=(counts[e.tipo]||0)+1});
+    var h='<div class="daynav"><button data-nav="-1" aria-label="Día anterior">‹</button>'+
+      '<div class="d">'+esc(nice(day))+'<span>'+(day===hoy()?"Hoy":"")+(list.length?(day===hoy()?" · ":"")+list.length+" mediciones":(day===hoy()?"":"Sin mediciones"))+'</span></div>'+
+      '<button data-nav="1" aria-label="Día siguiente">›</button></div>';
+    var ks=Object.keys(counts);
+    if(ks.length)h+='<div class="chips">'+ks.map(function(k){return '<div class="chip">'+esc(k)+' <b>'+counts[k]+'</b></div>'}).join("")+'</div>';
+    if(!list.length){
+      h+='<div class="empty">Aún no hay mediciones este día.<br>Toca + para guardar una, o mira la pestaña Ejemplos.</div>';
+    }else{
+      h+=list.map(function(e){
+        return '<div class="entry"><div class="top"><span class="t">'+esc(e.tipo)+'</span><span class="t">'+hora(e.ts)+'</span></div>'+
+        '<div class="v num">'+esc(e.valor)+' <small>'+esc(e.unidad)+'</small></div>'+
+        (e.equipo?'<div class="eq">'+esc(e.equipo)+'</div>':'')+
+        (e.nota?'<div class="nota">'+esc(e.nota)+'</div>':'')+
+        '<div class="acts"><button class="link" style="color:var(--wire);padding-left:0" data-edit="'+e.id+'">Editar</button><button class="link" data-del="'+e.id+'">Borrar</button></div></div>';
+      }).join("");
+    }
+    if(list.length)h+='<button class="btn alt" id="copyday">Copiar resumen del día</button>';
+    h+='<button class="btn alt" id="clearall" style="margin-top:22px">Borrar todos los datos</button>';
+    return h;
+  }
+
+  function vistaEj(){
+    var h='<h2>Ejemplos</h2><p class="hint">Mediciones típicas de mantenimiento. Guárdalas en el día que estás viendo para ver cómo funciona la bitácora.</p>';
+    h+=EJEMPLOS.map(function(x,i){
+      return '<div class="ex"><div class="m">'+esc(x.tipo)+'</div><div class="v num">'+esc(x.valor)+' '+esc(x.unidad)+'</div>'+
+      '<div class="h">'+esc(x.equipo)+'</div><div class="m">'+esc(x.nota)+'</div>'+
+      '<button class="btn sm" data-ex="'+i+'">Guardar en '+(day===hoy()?"hoy":esc(nice(day)))+'</button></div>';
+    }).join("");
+    h+='<button class="btn alt" id="allex">Guardar los 6 ejemplos</button>';
+    return h;
+  }
+
+  function vistaCalc(){
+    return '<div class="calc"><h2>Ley de Ohm y potencia</h2><p class="hint">Escribe dos valores y toca Calcular. Se llenan los otros dos.</p>'+
+    '<div class="f">'+
+    '<div><label for="c-v">Voltaje (V)</label><input id="c-v" inputmode="decimal"></div>'+
+    '<div><label for="c-i">Corriente (A)</label><input id="c-i" inputmode="decimal"></div>'+
+    '<div><label for="c-r">Resistencia (Ω)</label><input id="c-r" inputmode="decimal"></div>'+
+    '<div><label for="c-p">Potencia (W)</label><input id="c-p" inputmode="decimal"></div></div>'+
+    '<div class="msg" id="c-msg"></div>'+
+    '<button class="btn" id="c-go">Calcular</button><button class="btn alt" id="c-clear">Limpiar</button>'+
+    '<p class="hint" style="margin-top:16px">Ejemplo: 220 V y 13.5 A dan 16.3 Ω y 2970 W.</p>'+vistaFormulas()+'</div>';
+  }
+
+  function num(id){var s=document.getElementById(id).value.replace(",",".").trim();return s===""?null:parseFloat(s)}
+  function bindCalc(){
+    var ids=["c-v","c-i","c-r","c-p"];
+    document.getElementById("c-clear").onclick=function(){ids.forEach(function(i){document.getElementById(i).value=""});document.getElementById("c-msg").textContent=""};
+    document.getElementById("c-go").onclick=function(){
+      var V=num("c-v"),I=num("c-i"),R=num("c-r"),P=num("c-p"),m=document.getElementById("c-msg");
+      var filled=[V,I,R,P].filter(function(x){return x!==null&&!isNaN(x)}).length;
+      m.className="msg";
+      if(filled!==2){m.className="msg err";m.textContent="Llena exactamente dos campos.";return}
+      try{
+        if(V!=null&&I!=null){R=V/I;P=V*I}
+        else if(V!=null&&R!=null){I=V/R;P=V*V/R}
+        else if(I!=null&&R!=null){V=I*R;P=I*I*R}
+        else if(V!=null&&P!=null){I=P/V;R=V*V/P}
+        else if(I!=null&&P!=null){V=P/I;R=P/(I*I)}
+        else{V=Math.sqrt(P*R);I=Math.sqrt(P/R)}
+      }catch(e){}
+      var all=[V,I,R,P];
+      if(all.some(function(x){return !isFinite(x)||isNaN(x)})){m.className="msg err";m.textContent="Los valores no permiten calcular (revisa que no haya ceros).";return}
+      var r=function(x){return String(Math.round(x*1000)/1000)};
+      document.getElementById("c-v").value=r(V);document.getElementById("c-i").value=r(I);
+      document.getElementById("c-r").value=r(R);document.getElementById("c-p").value=r(P);
+      m.textContent="Listo.";
+    };
+  }
+
+  // pantalla de inicio y navegación
+  var TABS=["home","dia","ej","calc","not","dat","reel"];
+  var HOME=[
+    ['dia','Registros','Guarda tus mediciones día por día','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+    ['ej','Ejemplos','Mediciones típicas listas para guardar','<path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/>'],
+    ['calc','Calculadora','Ley de Ohm, fórmulas de ayuda y simbología','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>'],
+    ['not','Noticias','Titulares recientes sobre electricidad','<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h6M8 13h6"/>'],
+    ['dat','Datos','Curiosidades y lo que investigas en tus chats','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'],
+    ['reel','Reels','Videos cortos de electricidad','<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 9l5 3-5 3z"/>']
+  ];
+  function vistaHome(){
+    var n=data.filter(function(e){return e.day===hoy()}).length;
+    return '<p class="hint" style="margin-top:2px">Elige qué quieres hacer.</p><div class="home">'+HOME.map(function(x){
+      return '<button class="tile" type="button" data-go="'+x[0]+'"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[3]+'</svg></div><b>'+x[1]+'</b><span>'+x[2]+(x[0]==="dia"?' · hoy: '+n:'')+'</span></button>';
+    }).join("")+'</div>';
+  }
+  function go(t){
+    tab=t;confirmClear=false;render();
+    try{if(location.hash!=="#"+t)location.hash=t}catch(e){}
+  }
+  window.addEventListener("hashchange",function(){
+    var h=location.hash.slice(1),nt=TABS.indexOf(h)>=0?h:"home";
+    if(nt!==tab){tab=nt;confirmClear=false;render()}
+  });
+
+  // fórmulas y simbología
+  var FORM=[
+    {t:'Básicas: V, I, R, P y energía',items:[
+      ['Tensión (V)','V = I · R','Corriente por resistencia. 13.5 A × 16.3 Ω ≈ 220 V.'],
+      ['Corriente (A)','I = V / R = P / V','220 V entre 16.3 Ω ≈ 13.5 A.'],
+      ['Resistencia (Ω)','R = V / I = V² / P','220 V y 13.5 A ≈ 16.3 Ω.'],
+      ['Potencia (W)','P = V · I = I² · R = V² / R','220 V × 13.5 A = 2970 W.'],
+      ['Energía (kWh)','E = P · t','2 kW durante 3 h = 6 kWh.'],
+      ['Resistencias en serie','R<sub>T</sub> = R<sub>1</sub> + R<sub>2</sub> + …','Se suman. La corriente es la misma en todas.'],
+      ['Resistencias en paralelo','1/R<sub>T</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + …','Con dos: R<sub>T</sub> = R<sub>1</sub>·R<sub>2</sub> / (R<sub>1</sub>+R<sub>2</sub>). La tensión es la misma en todas.'],
+      ['Divisor de tensión','V<sub>sal</sub> = V<sub>ent</sub> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>)','Dos resistencias en serie; V<sub>sal</sub> se toma sobre R<sub>2</sub>.'],
+      ['Resistencia de un conductor','R = ρ · L / A','ρ del cobre ≈ 0.0172 Ω·mm²/m a 20 °C. L en metros, A en mm².'],
+      ['Caída de tensión (monofásica)','ΔV = 2 · I · ρ · L / A','El 2 es por la ida y la vuelta del cable.']
+    ]},
+    {t:'Corriente alterna y potencia',items:[
+      ['Valor eficaz','V<sub>ef</sub> = V<sub>pico</sub> / √2 ≈ 0.707 · V<sub>pico</sub>','Un tomacorriente de 120 V tiene un pico cercano a 170 V.'],
+      ['Reactancia inductiva (Ω)','X<sub>L</sub> = 2π · f · L','Crece con la frecuencia.'],
+      ['Reactancia capacitiva (Ω)','X<sub>C</sub> = 1 / (2π · f · C)','Baja cuando sube la frecuencia.'],
+      ['Impedancia (Ω)','Z = √( R² + (X<sub>L</sub> − X<sub>C</sub>)² )','Circuito RLC en serie.'],
+      ['Potencia activa (W)','P = V · I · cos φ','Monofásica. Es la que hace trabajo útil.'],
+      ['Potencia reactiva (VAR)','Q = V · I · sen φ','La que va y viene entre la fuente y bobinas o capacitores.'],
+      ['Potencia aparente (VA)','S = V · I ,  S² = P² + Q²','El triángulo de potencias.'],
+      ['Factor de potencia','FP = cos φ = P / S','Entre 0 y 1. Cerca de 1 es mejor.'],
+      ['Potencia trifásica (W)','P = √3 · V<sub>L</sub> · I<sub>L</sub> · cos φ','V<sub>L</sub> e I<sub>L</sub> son tensión y corriente de línea.'],
+      ['Resonancia (Hz)','f<sub>0</sub> = 1 / (2π · √(L · C))','Donde X<sub>L</sub> = X<sub>C</sub>.']
+    ]},
+    {t:'Transformadores',items:[
+      ['Relación de transformación','a = N<sub>1</sub>/N<sub>2</sub> = V<sub>1</sub>/V<sub>2</sub> = I<sub>2</sub>/I<sub>1</sub>','Primario sobre secundario. Ejemplo: 7200 V / 240 V da a = 30.'],
+      ['Transformador ideal','V<sub>1</sub> · I<sub>1</sub> = V<sub>2</sub> · I<sub>2</sub>','Entra la misma potencia aparente que sale.'],
+      ['Corriente nominal monofásica (A)','I = S / V','S en VA.'],
+      ['Corriente nominal trifásica (A)','I = S / (√3 · V<sub>L</sub>)','75 kVA a 220 V: 75000 / (1.732 × 220) ≈ 197 A.'],
+      ['Impedancia reflejada','Z’ = a² · Z<sub>2</sub>','Lleva una carga del secundario al lado primario.'],
+      ['Tensión inducida (V)','E = 4.44 · f · N · Φ<sub>máx</sub>','Valor eficaz. Φ en weber.'],
+      ['Eficiencia (%)','η = P<sub>sal</sub> / (P<sub>sal</sub> + P<sub>Fe</sub> + P<sub>Cu</sub>) × 100','P<sub>Fe</sub> pérdidas en el hierro, P<sub>Cu</sub> en el cobre.'],
+      ['Regulación de tensión (%)','Reg = (V<sub>vacío</sub> − V<sub>carga</sub>) / V<sub>carga</sub> × 100','Cuánto cae la tensión del secundario al cargarlo.']
+    ]},
+    {t:'Capacitores e inductores',items:[
+      ['Capacitancia (F)','C = Q / V','Carga almacenada entre tensión.'],
+      ['Capacitor de placas','C = ε<sub>0</sub> · ε<sub>r</sub> · A / d','ε<sub>0</sub> ≈ 8.854×10⁻¹² F/m. A área de placa, d separación.'],
+      ['Energía del capacitor (J)','E = ½ · C · V²',''],
+      ['Capacitores en serie','1/C<sub>T</sub> = 1/C<sub>1</sub> + 1/C<sub>2</sub> + …','Al revés que las resistencias.'],
+      ['Capacitores en paralelo','C<sub>T</sub> = C<sub>1</sub> + C<sub>2</sub> + …','Se suman.'],
+      ['Constante de tiempo RC (s)','τ = R · C','En 1τ el capacitor llega a cerca de 63 % de la tensión; en 5τ, a cerca de 99 %.'],
+      ['Carga de un capacitor','v(t) = V · (1 − e<sup>−t/τ</sup>)',''],
+      ['Inductor','E = ½ · L · I² ,  τ = L / R','Energía en el campo y constante de tiempo RL.'],
+      ['Corrección del factor de potencia','Q<sub>c</sub> = P · (tan φ<sub>1</sub> − tan φ<sub>2</sub>) ,  C = Q<sub>c</sub> / (2π · f · V²)','Para un capacitor monofásico en paralelo con la carga. φ<sub>1</sub> es el ángulo actual y φ<sub>2</sub> el deseado.']
+    ]},
+    {t:'Motores',items:[
+      ['Velocidad síncrona (rpm)','n<sub>s</sub> = 120 · f / p','p es el número de polos. 4 polos a 60 Hz dan 1800 rpm.'],
+      ['Deslizamiento','s = (n<sub>s</sub> − n) / n<sub>s</sub>','1750 rpm sobre 1800 síncronas: s ≈ 2.8 %.'],
+      ['Potencia eléctrica de entrada (W)','P<sub>ent</sub> = √3 · V<sub>L</sub> · I<sub>L</sub> · cos φ','Motor trifásico.'],
+      ['Potencia de salida (W)','P<sub>sal</sub> = P<sub>ent</sub> · η','1 HP ≈ 746 W.']
+    ]}
+  ];
+  var SIM=[
+    ['V','Tensión o voltaje','Voltio (V)'],['I','Corriente eléctrica','Amperio (A)'],['R','Resistencia','Ohmio (Ω)'],
+    ['P','Potencia activa, la que hace trabajo','Vatio (W)'],['Q','Potencia reactiva','VAR'],['S','Potencia aparente','Voltiamperio (VA)'],
+    ['cos φ','Factor de potencia','Sin unidad, de 0 a 1'],['φ','Ángulo de desfase entre tensión y corriente','Grados (°)'],
+    ['Z','Impedancia','Ohmio (Ω)'],['X<sub>L</sub>','Reactancia inductiva','Ohmio (Ω)'],['X<sub>C</sub>','Reactancia capacitiva','Ohmio (Ω)'],
+    ['f','Frecuencia','Hertz (Hz). En Honduras, 60 Hz'],['L','Inductancia','Henrio (H)'],['C','Capacitancia','Faradio (F)'],
+    ['ρ','Resistividad del material','Ω·m o Ω·mm²/m'],['τ','Constante de tiempo','Segundo (s)'],['t','Tiempo','Segundo (s)'],
+    ['E','Energía, o tensión inducida','Julio (J) o kWh; voltio (V)'],['N','Número de espiras','Sin unidad'],['a','Relación de transformación','N<sub>1</sub> / N<sub>2</sub>'],
+    ['Φ','Flujo magnético','Weber (Wb)'],['η','Eficiencia o rendimiento','Porcentaje (%)'],['n','Velocidad del rotor','rpm'],
+    ['s','Deslizamiento','Sin unidad o %'],['p','Número de polos','Sin unidad'],['V<sub>L</sub>, I<sub>L</sub>','Tensión y corriente de línea (trifásico)','V y A'],
+    ['√3','Factor trifásico','≈ 1.732'],['ε','Permitividad','F/m'],['1, 2','Subsíndices: primario y secundario en un transformador','Ej.: V<sub>1</sub> y V<sub>2</sub>']
+  ];
+  var PREF=[['k','kilo','× 1000'],['M','mega','× 1 000 000'],['m','mili','÷ 1000'],['µ','micro','÷ 1 000 000'],['n','nano','÷ 1 000 000 000'],['p','pico','÷ 10<sup>12</sup>']];
+  var CIRC=[
+    ['Resistor','<path d="M2 16H12L16 6L22 26L28 6L34 26L40 6L44 16H62"/>'],
+    ['Capacitor','<path d="M2 16H26M26 4V28M38 4V28M38 16H62"/>'],
+    ['Inductor (bobina)','<path d="M2 16H10a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0H62"/>'],
+    ['Tierra','<path d="M32 3V16M16 16H48M22 22H42M28 28H36"/>'],
+    ['Fusible','<rect x="14" y="9" width="36" height="14" rx="2"/><path d="M2 16H62"/>'],
+    ['Fuente de CA','<circle cx="32" cy="16" r="12"/><path d="M2 16H20M44 16H62M25 16c3-7 7-7 7 0s4 7 7 0"/>'],
+    ['Batería o fuente de CD','<path d="M2 16H26M26 5V27M34 11V21M34 16H62"/>']
+  ];
+  function vistaFormulas(){
+    var h='<h2 style="margin-top:22px">Fórmulas de ayuda</h2><div style="margin-bottom:12px"><button class="btn alt sm" id="symbtn" type="button">¿Qué significa cada símbolo?</button></div>';
+    return h+FORM.map(function(g,i){
+      return '<details class="fg"'+(i===0?' open':'')+'><summary>'+g.t+'</summary>'+g.items.map(function(f){
+        return '<div class="fm"><div class="n">'+f[0]+'</div><div class="fx">'+f[1]+'</div>'+(f[2]?'<div class="nt">'+f[2]+'</div>':'')+'</div>';
+      }).join("")+'</details>';
+    }).join("");
+  }
+  function symHtml(){
+    var row=function(a){return '<div class="gl"><b>'+a[0]+'</b><span>'+a[1]+'<br><span class="hint" style="margin:0">'+a[2]+'</span></span></div>'};
+    var h='<h2>Simbología</h2><p class="hint">Las letras que verás en las fórmulas y lo que significan.</p>'+SIM.map(row).join("");
+    h+='<h2 style="margin-top:18px">Prefijos</h2>'+PREF.map(row).join("");
+    h+='<h2 style="margin-top:18px">Símbolos de circuito</h2><div class="symgrid">'+CIRC.map(function(c){return '<div class="sy"><svg viewBox="0 0 64 32" aria-hidden="true">'+c[1]+'</svg><span>'+c[0]+'</span></div>'}).join("")+'</div><div style="height:12px"></div>';
+    return h;
+  }
+  var symEl=document.getElementById("sym");
+  function openSym(){document.getElementById("symbody").innerHTML=symHtml();symEl.classList.add("on")}
+  document.getElementById("symclose").onclick=function(){symEl.classList.remove("on")};
+  symEl.onclick=function(ev){if(ev.target===symEl)symEl.classList.remove("on")};
+
+  // datos y reels (db + assets)
+  var DB=null,AS=null,curs=[],vids=[],CK="bitacora-datos-v1",subOnce=false,upBusy=false;
+  try{var cc=JSON.parse(localStorage.getItem(CK));if(Array.isArray(cc))curs=cc}catch(e){}
+  async function initCloud(){
+    if(!(window.claude&&claude.use))return;
+    try{DB=await claude.use("db")}catch(e){DB=null}
+    try{AS=await claude.use("assets")}catch(e){AS=null}
+    if(DB&&!subOnce){
+      subOnce=true;
+      DB.collection("curiosidades").orderBy("ts","desc").limit(100).onSnapshot(function(s){
+        curs=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});
+        try{localStorage.setItem(CK,JSON.stringify(curs))}catch(e){}
+        if(tab==="dat")render();
+      },function(){});
+      DB.collection("videos").orderBy("ts","desc").limit(100).onSnapshot(function(s){
+        vids=s.docs.map(function(d){var x=d.data();x.id=d.id;return x});
+        if(tab==="reel"&&!upBusy)render();
+      },function(){});
+    }
+    if(tab==="reel"||tab==="dat")render();
+  }
+  function vistaDat(){
+    var h='<h2>Datos y curiosidades</h2><p class="hint">Lo que investigas sobre ingeniería eléctrica queda aquí. En cualquier chat con Claude, pídele: “guárdalo en datos”.</p>';
+    if(!curs.length){return h+'<div class="empty">'+(DB?'Aún no hay datos guardados.':'Abre la página desde tu cuenta de Claude para ver y recibir datos nuevos.')+'</div>'}
+    return h+curs.map(function(c){
+      return '<div class="cur">'+(c.tema?'<span class="tag">'+esc(c.tema)+'</span>':'')+'<div class="h">'+esc(c.titulo)+'</div><p>'+esc(c.texto)+'</p>'+(c.origen?'<div class="src">'+esc(c.origen)+'</div>':'')+'</div>';
+    }).join("");
+  }
+  function setVMsg(t,err){var m=document.getElementById("vmsg");if(m){m.textContent=t;m.className="msg"+(err?" err":"")}}
+  function vistaReel(){
+    var h='<h2>Reels eléctricos</h2><p class="hint">Videos cortos de electricidad. Toca un video para pausar o activar el sonido.</p>';
+    if(AS){h+='<input type="file" id="vfile" accept="video/*" hidden><button class="btn sm" id="vup"'+(upBusy?' disabled':'')+'>'+(upBusy?'Subiendo…':'Subir video')+'</button> <span class="hint">Máximo 32 MB por video</span>'}
+    h+='<div class="msg" id="vmsg"></div>';
+    if(!vids.length){return h+'<div class="empty">'+(AS?'Sube tu primer video de Claude Code y aparecerá aquí como un reel.':(DB?'Aún no hay videos.':'Abre la página desde tu cuenta de Claude para ver los videos.'))+'</div>'}
+    return h+'<div class="reels" id="reels">'+vids.map(function(v){
+      return '<div class="reel"><video src="/_blob/'+esc(v.asset)+'" playsinline muted loop preload="metadata"></video><div class="cap">'+esc(v.titulo)+'<span>'+esc(new Date(v.ts).toLocaleDateString("es-HN"))+'</span></div>'+(AS?'<button class="x" data-vdel="'+esc(v.id)+'">Borrar</button>':'')+'</div>';
+    }).join("")+'</div>';
+  }
+  async function upVideo(file){
+    if(!file||!AS||!DB)return;
+    if(file.size>32*1024*1024){setVMsg("El video pesa más de 32 MB. Recórtalo o comprímelo y vuelve a subirlo.",true);return}
+    upBusy=true;render();
+    try{
+      var r=await AS.upload(file);
+      var titulo=(file.name||"Video").replace(/\.[^.]+$/,"");
+      await DB.collection("videos").add({asset:r.id,titulo:titulo,ts:new Date().toISOString()});
+      upBusy=false;render();setVMsg("Video subido.",false);
+    }catch(e){
+      upBusy=false;render();
+      setVMsg(e&&e.code==="unsupported_type"?"Ese formato no se acepta. Usa MP4.":"No se pudo subir el video. Intenta de nuevo.",true);
+    }
+  }
+  async function delVideo(t){
+    var id=t.dataset.vdel;
+    if(t.dataset.arm!=="1"){t.dataset.arm="1";t.textContent="Toca otra vez para borrar";return}
+    var v=vids.filter(function(x){return x.id===id})[0];
+    try{
+      await DB.doc("videos/"+id).delete();
+      if(v&&v.asset&&AS){try{await AS.delete(v.asset)}catch(e){}}
+    }catch(e){setVMsg("No se pudo borrar el video.",true)}
+  }
+  function bindReels(){
+    var f=document.getElementById("vfile");
+    if(f)f.onchange=function(){var x=f.files&&f.files[0];f.value="";upVideo(x)};
+    var box=document.getElementById("reels");if(!box)return;
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      var v=e.target;
+      if(e.isIntersecting&&e.intersectionRatio>0.6){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause();
+    })},{root:box,threshold:[0,0.6,1]});
+    box.querySelectorAll("video").forEach(function(v){
+      v.muted=true;io.observe(v);
+      v.onclick=function(){
+        if(v.muted){v.muted=false;if(v.paused)v.play()}
+        else if(v.paused)v.play();else v.pause();
+      };
+    });
+  }
+
+  // noticias
+  var NK="bitacora-noticias-v1",newsBusy=false;
+  function newsLoad(){try{return JSON.parse(localStorage.getItem(NK))||null}catch(e){return null}}
+  function newsSave(o){try{localStorage.setItem(NK,JSON.stringify(o))}catch(e){}}
+  function newsMsg(t,err){var m=document.getElementById("news-msg");if(m){m.textContent=t;m.className="msg"+(err?" err":"")}}
+  var ICONOS={
+    solar:'<circle cx="24" cy="15" r="6"/><path d="M24 3v3M12 15H9M39 15h-3M15 6l2 2M33 6l-2 2M8 44l6-14h20l6 14zM11 37h26M21 30l-2 14M27 30l2 14"/>',
+    eolica:'<path d="M24 23v21M18 44h12"/><circle cx="24" cy="20" r="2.5"/><path d="M24 17.5V4M26.2 21.3 38 28M21.8 21.3 10 28"/>',
+    red:'<path d="M24 4v40M16 44l8-30 8 30M18 25h12M20 35h8M6 14h36M6 14v4M42 14v4"/>',
+    industria:'<path d="M6 42V22l12 7V22l12 7V12h12v30zM12 42v-6M24 42v-6M36 42v-6"/>',
+    general:'<path d="M27 4 10 27h12l-3 17 19-25H26z"/>'
+  };
+  function icono(c){var k=ICONOS[c]?c:"general";return '<div class="thumb" aria-hidden="true"><svg viewBox="0 0 48 48">'+ICONOS[k]+'</svg></div>'}
+  function vistaNot(){
+    var n=newsLoad();
+    var h='<h2>Noticias de electricidad</h2><p class="hint">Titulares recientes sobre el sector eléctrico, energía solar y eólica, redes y mantenimiento industrial.</p>';
+    h+='<button class="btn" id="newsgo"'+(newsBusy?' disabled':'')+'>'+(newsBusy?'Buscando noticias…':'Actualizar noticias')+'</button><div class="msg" id="news-msg"></div>';
+    if(n&&n.items&&n.items.length){
+      h+='<p class="hint">Actualizado: '+esc(new Date(n.ts).toLocaleString("es-HN"))+'</p><div class="news">'+n.items.map(function(it){
+        var ok=typeof it.url==="string"&&it.url.indexOf("https://")===0;
+        return '<div class="ex n">'+icono(it.categoria)+'<div class="h">'+esc(it.titulo)+'</div><div class="m">'+esc(it.resumen)+'</div>'+
+        '<div class="m" style="margin-top:4px">'+esc(it.fuente)+(it.fecha?' · '+esc(it.fecha):'')+(ok?' · <a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">Leer</a>':'')+'</div></div>';
+      }).join("")+'</div>';
+    }else if(!newsBusy){h+='<div class="empty">Toca Actualizar noticias para traer los titulares de hoy.</div>'}
+    return h;
+  }
+  async function fetchNews(){
+    if(newsBusy)return;
+    newsBusy=true;render();
+    try{
+      var s=(window.claude&&claude.use)?await claude.use("sample"):null;
+      if(!s){newsBusy=false;render();newsMsg("Las noticias solo funcionan al abrir la página desde tu cuenta de Claude.",true);return}
+      var L=s.limits?await s.limits():null;
+      if(L&&!L.webSearch){newsBusy=false;render();newsMsg("La búsqueda web no está disponible en tu cuenta.",true);return}
+      var q="Hoy es "+new Date().toLocaleDateString("es-HN")+". Busca en la web las 6 noticias más recientes sobre electricidad: sector eléctrico, energía solar y eólica, redes eléctricas y mantenimiento eléctrico industrial. Prioriza Honduras y Latinoamérica y completa con noticias del mundo. Responde SOLO con un arreglo JSON, sin texto extra ni backticks, de objetos con las claves titulo, resumen (una frase en español, máximo 25 palabras, con tus propias palabras), fuente (nombre del medio), url (https completa, o cadena vacía si no la tienes), fecha y categoria (solo una de: solar, eolica, red, industria, general).";
+      var r=await s.json(q,{webSearch:true,cache:false});
+      if(r&&!Array.isArray(r)){r=r.noticias||r.items||[]}
+      var items=(Array.isArray(r)?r:[]).filter(function(x){return x&&x.titulo}).slice(0,8).map(function(x){return {titulo:String(x.titulo),resumen:String(x.resumen||""),fuente:String(x.fuente||""),url:String(x.url||""),fecha:String(x.fecha||""),categoria:String(x.categoria||"general")}});
+      newsBusy=false;
+      if(!items.length){render();newsMsg("No llegaron noticias. Intenta de nuevo en un momento.",true);return}
+      newsSave({ts:new Date().toISOString(),items:items});
+      render();
+    }catch(e){
+      newsBusy=false;render();
+      var c=e&&e.code;
+      newsMsg(c==="not_granted"?"Necesitas aceptar el permiso para buscar noticias.":c==="rate_limited"?"Demasiadas búsquedas seguidas. Espera un momento.":"No se pudieron traer las noticias. Intenta de nuevo.",true);
+    }
+  }
+
+  // formulario
+  var sel=document.getElementById("f-tipo");
+  Object.keys(TIPOS).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=k;sel.appendChild(o)});
+  sel.onchange=function(){document.getElementById("f-unidad").value=TIPOS[sel.value][0]};
+  function openSheet(e){
+    editId=e?e.id:null;
+    document.getElementById("ftitle").textContent=e?"Editar medición":"Nueva medición";
+    sel.value=e?e.tipo:"Voltaje";
+    document.getElementById("f-unidad").value=e?e.unidad:TIPOS[sel.value][0];
+    document.getElementById("f-valor").value=e?e.valor:"";
+    document.getElementById("f-eq").value=e?e.equipo:"";
+    document.getElementById("f-nota").value=e?e.nota:"";
+    document.getElementById("f-err").textContent="";
+    document.getElementById("sheet").classList.add("on");
+  }
+  function closeSheet(){document.getElementById("sheet").classList.remove("on")}
+  document.getElementById("fab").onclick=function(){openSheet(null)};
+  document.getElementById("f-cancel").onclick=closeSheet;
+  document.getElementById("sheet").onclick=function(ev){if(ev.target.id==="sheet")closeSheet()};
+  document.getElementById("form").onsubmit=function(ev){
+    ev.preventDefault();
+    var val=document.getElementById("f-valor").value.trim();
+    if(!val){document.getElementById("f-err").textContent="Escribe el valor medido.";return}
+    var o={tipo:sel.value,valor:val,unidad:document.getElementById("f-unidad").value.trim(),equipo:document.getElementById("f-eq").value.trim(),nota:document.getElementById("f-nota").value.trim()};
+    if(editId){data.forEach(function(e){if(e.id===editId){e.tipo=o.tipo;e.valor=o.valor;e.unidad=o.unidad;e.equipo=o.equipo;e.nota=o.nota}});save()}
+    else add(o,day);
+    closeSheet();render();toast("Medición guardada");
+  };
+
+  // eventos de la vista
+  var confirmClear=false;
+  document.getElementById("view").addEventListener("click",function(ev){
+    var t=ev.target.closest("button");if(!t)return;
+    if(t.dataset.nav){var d=keyToDate(day);d.setDate(d.getDate()+(+t.dataset.nav));day=fmtKey(d);render()}
+    else if(t.dataset.edit){var e=data.filter(function(x){return x.id===t.dataset.edit})[0];if(e)openSheet(e)}
+    else if(t.dataset.del){
+      if(t.dataset.arm===t.dataset.del){data=data.filter(function(x){return x.id!==t.dataset.del});save();render();toast("Medición borrada")}
+      else{t.textContent="Toca otra vez para borrar";t.dataset.arm=t.dataset.del}
+    }
+    else if(t.dataset.ex){add(EJEMPLOS[+t.dataset.ex],day);toast("Ejemplo guardado")}
+    else if(t.id==="allex"){EJEMPLOS.forEach(function(x){add(x,day)});toast("6 ejemplos guardados")}
+    else if(t.id==="copyday"){copyDay()}
+    else if(t.id==="newsgo"){fetchNews()}
+    else if(t.id==="vup"){var vf=document.getElementById("vfile");if(vf)vf.click()}
+    else if(t.dataset.vdel){delVideo(t)}
+    else if(t.id==="symbtn"){openSym()}
+    else if(t.dataset.go){go(t.dataset.go)}
+    else if(t.dataset.home){go("home")}
+    else if(t.id==="clearall"){
+      if(confirmClear){data=[];save();confirmClear=false;render();toast("Datos borrados")}
+      else{confirmClear=true;t.textContent="Toca otra vez para borrar todo";t.className="btn warn";t.style.marginTop="22px"}
+    }
+  });
+  function copyDay(){
+    var list=data.filter(function(e){return e.day===day}).sort(function(a,b){return a.ts<b.ts?-1:1});
+    var txt="Bitácora eléctrica — "+nice(day)+"\n"+list.map(function(e){return hora(e.ts)+"  "+e.tipo+": "+e.valor+" "+e.unidad+(e.equipo?"  ("+e.equipo+")":"")+(e.nota?" — "+e.nota:"")}).join("\n");
+    if(navigator.share){navigator.share({text:txt}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("Resumen copiado")},function(){toast("No se pudo copiar")})}
+    else toast("Este navegador no permite copiar")
+  }
+
+  // ícono para la pantalla de inicio
+  try{
+    var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d");
+    x.fillStyle="#f2b705";x.fillRect(0,0,180,180);x.fillStyle="#16202b";
+    x.beginPath();x.moveTo(104,28);x.lineTo(54,102);x.lineTo(88,102);x.lineTo(76,152);x.lineTo(128,76);x.lineTo(94,76);x.closePath();x.fill();
+    document.getElementById("touch").href=c.toDataURL("image/png");
+  }catch(e){}
+
+  load();
+  (function(){var h=location.hash.slice(1);if(TABS.indexOf(h)>=0)tab=h})();
+  render();initCloud();
+})();
+</script>
+</body>
+</html>
