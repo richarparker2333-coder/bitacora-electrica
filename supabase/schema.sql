@@ -117,13 +117,26 @@ create policy "Public read profiles" on public.profiles for select using (true);
 create policy "Users insert own profile" on public.profiles for insert with check (auth.uid() = id);
 create policy "Users update own profile" on public.profiles for update using (auth.uid() = id);
 
+-- Helper para evaluar bloqueos sin exponer la tabla user_blocks al rol anon
+create or replace function public.is_user_blocked(target_author uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when auth.uid() is null then false
+    else exists (
+      select 1 from public.user_blocks b
+      where b.blocker_id = auth.uid() and b.blocked_id = target_author
+    )
+  end;
+$$;
+
 -- Posts: lectura pública excluyendo usuarios bloqueados por quien consulta
 create policy "Public read posts" on public.posts for select using (
-  auth.uid() is null
-  or not exists (
-    select 1 from public.user_blocks b
-    where b.blocker_id = auth.uid() and b.blocked_id = posts.author_id
-  )
+  not public.is_user_blocked(author_id)
 );
 create policy "Authenticated users create posts" on public.posts for insert with check (auth.uid() = author_id);
 create policy "Authors update own posts" on public.posts for update using (auth.uid() = author_id);
