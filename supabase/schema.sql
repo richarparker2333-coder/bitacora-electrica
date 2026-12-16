@@ -157,6 +157,20 @@ create policy "Users read own blocks" on public.user_blocks for select using (au
 create policy "Users create blocks" on public.user_blocks for insert with check (auth.uid() = blocker_id);
 create policy "Users delete blocks" on public.user_blocks for delete using (auth.uid() = blocker_id);
 
+-- Permisos de tabla para Data API (RLS sigue protegiendo cada fila)
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.posts, public.post_likes, public.post_comments, public.follows to anon;
+grant select, insert, update, delete on
+  public.profiles,
+  public.posts,
+  public.post_likes,
+  public.post_comments,
+  public.follows,
+  public.daily_measurements,
+  public.content_reports,
+  public.user_blocks
+to authenticated;
+
 -- ============================================================================
 -- Storage buckets para multimedia (fotos, videos, PDFs de investigación)
 -- ============================================================================
