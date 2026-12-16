@@ -15,7 +15,9 @@ import { EXAMPLE_MEASUREMENTS, HOME_TILES } from './src/data/electricalData';
 import { isSupabaseConfigured } from './src/lib/supabase';
 import { CalculatorScreen } from './src/screens/CalculatorScreen';
 import { CommunityPlaceholderScreen } from './src/screens/CommunityPlaceholderScreen';
+import { FactsScreen } from './src/screens/FactsScreen';
 import { LogScreen } from './src/screens/LogScreen';
+import { NewsScreen } from './src/screens/NewsScreen';
 import { DARK_THEME, LIGHT_THEME } from './src/theme/colors';
 import type { Measurement, MeasurementPreset, TabKey } from './src/types/app';
 
@@ -165,9 +167,9 @@ export default function App() {
 
         {tab === 'calc' ? <CalculatorScreen theme={theme} /> : null}
 
-        {tab === 'not' || tab === 'dat' || tab === 'reel' ? (
-          <CommunityPlaceholderScreen tab={tab} theme={theme} />
-        ) : null}
+        {tab === 'not' ? <NewsScreen theme={theme} /> : null}
+        {tab === 'dat' ? <FactsScreen theme={theme} /> : null}
+        {tab === 'reel' ? <CommunityPlaceholderScreen tab="reel" theme={theme} /> : null}
       </ScrollView>
 
       {toast ? (

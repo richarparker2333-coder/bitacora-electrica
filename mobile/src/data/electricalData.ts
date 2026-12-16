@@ -1,4 +1,4 @@
-import type { MeasurementPreset, TabKey } from '../types/app';
+import type { Fact, MeasurementPreset, TabKey } from '../types/app';
 
 export const MEASUREMENT_TYPES: Record<string, string> = {
   Voltaje: 'V',
@@ -173,3 +173,70 @@ export function solveOhmsLaw(input: OhmsInput): OhmsResult | OhmsError {
     p: fmt(p as number),
   };
 }
+
+// Datos curiosos incluidos en la app para que la sección nunca salga vacía (también están en Supabase).
+export const FALLBACK_FACTS: Fact[] = [
+  {
+    "id": "rotor-bloqueado-transformador",
+    "titulo": "Un motor con el rotor bloqueado es un transformador en cortocircuito",
+    "texto": "Con el rotor detenido el deslizamiento es 1. El rotor se comporta como el secundario de un transformador puesto en cortocircuito: la tensión inducida empuja corriente por las barras del rotor y el estator toma una corriente muy alta de la red.",
+    "tema": "Motores de inducción",
+    "origen": "Investigación del video Profesor Burro"
+  },
+  {
+    "id": "corriente-arranque",
+    "titulo": "Por qué el arranque tira de 5 a 8 veces la corriente nominal",
+    "texto": "Al arrancar no hay fuerza contraelectromotriz que limite la corriente. Solo quedan la resistencia y la reactancia de dispersión, que son pequeñas, así que la corriente de arranque ronda entre 5 y 8 veces la nominal.",
+    "tema": "Motores de inducción",
+    "origen": "Investigación del video Profesor Burro"
+  },
+  {
+    "id": "frecuencia-rotor",
+    "titulo": "La frecuencia en el rotor depende del deslizamiento",
+    "texto": "La frecuencia del rotor es f2 = s · f1. Con el rotor detenido (s = 1) ve los 60 Hz completos. A plena carga, con un deslizamiento cercano a 3 %, el rotor ve apenas unos 1.8 Hz.",
+    "tema": "Motores de inducción",
+    "origen": "Investigación del video Profesor Burro"
+  },
+  {
+    "id": "velocidad-sincrona",
+    "titulo": "El rotor nunca alcanza la velocidad síncrona",
+    "texto": "La velocidad síncrona es 120 · f / p. Un motor de 4 polos a 60 Hz tiene 1800 rpm síncronas y gira cerca de 1750 rpm a plena carga. Si alcanzara las 1800 no habría tensión inducida ni par.",
+    "tema": "Motores de inducción",
+    "origen": "Investigación del video Profesor Burro"
+  },
+  {
+    "id": "ensayo-cortocircuito",
+    "titulo": "Ensayo de cortocircuito: el gemelo del ensayo de rotor bloqueado",
+    "texto": "En un transformador se pone el secundario en corto y se aplica una tensión reducida, de pocos por ciento de la nominal, hasta que circula la corriente nominal. Así se miden las pérdidas en el cobre y la impedancia. El ensayo de rotor bloqueado del motor sigue la misma idea.",
+    "tema": "Transformadores",
+    "origen": "Investigación del video Profesor Burro"
+  },
+  {
+    "id": "aislamiento-10-grados",
+    "titulo": "Cada 10 °C de más, el aislamiento dura la mitad",
+    "texto": "Regla práctica de la industria: por cada 10 °C que el bobinado trabaje por encima de la temperatura límite de su clase de aislamiento, su vida útil se reduce aproximadamente a la mitad. Por eso conviene medir la temperatura de los motores.",
+    "tema": "Mantenimiento",
+    "origen": "Dato general"
+  },
+  {
+    "id": "motor-sin-carga-fp",
+    "titulo": "Un motor sin carga tiene mal factor de potencia",
+    "texto": "Sin carga, el motor casi solo consume corriente magnetizante, así que su factor de potencia suele ser muy bajo, a menudo menor de 0.3. Mejora a medida que la carga se acerca a la nominal. Un motor sobredimensionado desperdicia energía reactiva.",
+    "tema": "Motores de inducción",
+    "origen": "Dato general"
+  },
+  {
+    "id": "fase-abierta",
+    "titulo": "Una fase abierta no siempre detiene al motor",
+    "texto": "Un motor trifásico con una fase abierta puede seguir girando como monofásico si hay carga ligera. La corriente en las dos fases restantes sube, hasta cerca de 1.7 veces, y el motor se sobrecalienta si no hay protección contra falta de fase.",
+    "tema": "Mantenimiento",
+    "origen": "Dato general"
+  },
+  {
+    "id": "zumbido-transformador",
+    "titulo": "El zumbido del transformador suena al doble de la frecuencia",
+    "texto": "El núcleo se deforma ligeramente con el campo magnético (magnetostricción), y lo hace dos veces por ciclo. En una red de 60 Hz el zumbido principal es de 120 Hz.",
+    "tema": "Transformadores",
+    "origen": "Dato general"
+  }
+];

@@ -33,3 +33,21 @@ export interface CommunityPost {
   comments_count: number;
   created_at: string;
 }
+
+export interface Fact {
+  id: string;
+  titulo: string;
+  texto: string;
+  tema: string | null;
+  origen: string | null;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  source: string | null;
+  url: string;
+  category: string | null;
+  published_at: string | null;
+  fetched_at: string;
+}
