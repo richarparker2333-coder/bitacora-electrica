@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Bitácora Eléctrica",
+    "slug": "bitacora-electrica",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.parker233.bitacoraelectrica",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Necesitamos acceso a tu cámara para tomar fotos y grabar videos eléctricos para la comunidad.",
+        "NSPhotoLibraryUsageDescription": "Necesitamos acceso a tu galería para subir imágenes, investigaciones y reels.",
+        "NSMicrophoneUsageDescription": "Necesitamos acceso al micrófono al grabar videos para Reels."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}
