@@ -22,3 +22,5 @@ web-build/
 Thumbs.db
 desktop.ini
 *.log
+
+supabase/.temp/

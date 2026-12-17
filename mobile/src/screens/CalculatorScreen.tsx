@@ -1,65 +1,96 @@
 import React, { useState } from 'react';
 import {
+  Keyboard,
+  Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { FORMULA_GROUPS, solveOhmsLaw } from '../data/electricalData';
+import { FORMULA_GROUPS, PREFIXES, SYMBOLS, solveOhmsLaw } from '../data/electricalData';
+import type { SymbolEntry } from '../data/electricalData';
 import type { ThemePalette } from '../theme/colors';
 
 interface Props {
   theme: ThemePalette;
 }
 
+type Key = 'v' | 'i' | 'r' | 'p';
+
+const FIELDS: { key: Key; label: string }[] = [
+  { key: 'v', label: 'Voltaje (V)' },
+  { key: 'i', label: 'Corriente (A)' },
+  { key: 'r', label: 'Resistencia (Ω)' },
+  { key: 'p', label: 'Potencia (W)' },
+];
+
+const EMPTY: Record<Key, string> = { v: '', i: '', r: '', p: '' };
+
+// Devuelve null si el campo está vacío y NaN si lo escrito no es un número válido.
 function parseInput(raw: string): number | null {
   const clean = raw.replace(',', '.').trim();
   if (!clean) return null;
-  const parsed = Number.parseFloat(clean);
-  return Number.isNaN(parsed) ? null : parsed;
+  const n = Number(clean);
+  return Number.isFinite(n) ? n : Number.NaN;
 }
 
 export function CalculatorScreen({ theme }: Props) {
-  const [v, setV] = useState('');
-  const [i, setI] = useState('');
-  const [r, setR] = useState('');
-  const [p, setP] = useState('');
+  const [vals, setVals] = useState<Record<Key, string>>(EMPTY);
+  // Campos que llenó la calculadora. Se borran solos cuando cambias cualquier valor.
+  const [auto, setAuto] = useState<Key[]>([]);
   const [msg, setMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [openGroup, setOpenGroup] = useState<number>(0);
+  const [symOpen, setSymOpen] = useState(false);
+
+  const edit = (key: Key, text: string) => {
+    setVals((prev) => {
+      const next = { ...prev, [key]: text };
+      for (const a of auto) {
+        if (a !== key) next[a] = '';
+      }
+      return next;
+    });
+    setAuto([]);
+    setMsg(null);
+  };
 
   const handleCalculate = () => {
+    Keyboard.dismiss();
     const res = solveOhmsLaw({
-      v: parseInput(v),
-      i: parseInput(i),
-      r: parseInput(r),
-      p: parseInput(p),
+      v: parseInput(vals.v),
+      i: parseInput(vals.i),
+      r: parseInput(vals.r),
+      p: parseInput(vals.p),
     });
     if (!res.ok) {
       setMsg({ text: res.message, isError: true });
       return;
     }
-    setV(res.v);
-    setI(res.i);
-    setR(res.r);
-    setP(res.p);
-    setMsg({ text: 'Listo.', isError: false });
+    const computed = FIELDS.filter((f) => vals[f.key].trim() === '').map((f) => f.key);
+    setVals({ v: res.v, i: res.i, r: res.r, p: res.p });
+    setAuto(computed);
+    setMsg({ text: 'Listo. Cambia cualquier valor para calcular de nuevo.', isError: false });
   };
 
   const handleClear = () => {
-    setV('');
-    setI('');
-    setR('');
-    setP('');
+    Keyboard.dismiss();
+    setVals(EMPTY);
+    setAuto([]);
     setMsg(null);
   };
 
-  const fields = [
-    { label: 'Voltaje (V)', value: v, onChange: setV },
-    { label: 'Corriente (A)', value: i, onChange: setI },
-    { label: 'Resistencia (Ω)', value: r, onChange: setR },
-    { label: 'Potencia (W)', value: p, onChange: setP },
-  ];
+  const renderEntries = (list: SymbolEntry[]) =>
+    list.map((s) => (
+      <View key={s.symbol + s.name} style={[styles.symRow, { borderBottomColor: theme.line }]}>
+        <Text style={[styles.symSymbol, { color: theme.wire }]}>{s.symbol}</Text>
+        <View style={styles.symInfo}>
+          <Text style={[styles.symName, { color: theme.ink }]}>{s.name}</Text>
+          <Text style={[styles.symUnit, { color: theme.muted }]}>{s.unit}</Text>
+        </View>
+      </View>
+    ));
 
   return (
     <View>
@@ -69,52 +100,62 @@ export function CalculatorScreen({ theme }: Props) {
       </Text>
 
       <View style={styles.grid}>
-        {fields.map((f) => (
-          <View key={f.label} style={styles.fieldBox}>
-            <Text style={[styles.label, { color: theme.ink }]}>{f.label}</Text>
-            <TextInput
-              value={f.value}
-              onChangeText={f.onChange}
-              keyboardType="decimal-pad"
-              placeholder="0"
-              placeholderTextColor={theme.muted}
-              style={[
-                styles.input,
-                {
-                  backgroundColor: theme.surface,
-                  borderColor: theme.line,
-                  color: theme.ink,
-                },
-              ]}
-            />
-          </View>
-        ))}
+        {FIELDS.map((f) => {
+          const isAuto = auto.includes(f.key);
+          return (
+            <View key={f.key} style={styles.fieldBox}>
+              <Text style={[styles.label, { color: theme.ink }]}>
+                {f.label}
+                {isAuto ? '  · resultado' : ''}
+              </Text>
+              <TextInput
+                value={vals[f.key]}
+                onChangeText={(t) => edit(f.key, t)}
+                keyboardType="decimal-pad"
+                placeholder="0"
+                placeholderTextColor={theme.muted}
+                returnKeyType="done"
+                onSubmitEditing={handleCalculate}
+                selectTextOnFocus
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: theme.surface,
+                    borderColor: isAuto ? theme.gnd : theme.line,
+                    borderWidth: isAuto ? 2 : 1,
+                    color: theme.ink,
+                  },
+                ]}
+              />
+            </View>
+          );
+        })}
       </View>
 
       {msg ? (
-        <Text style={[styles.msg, { color: msg.isError ? theme.danger : theme.gnd }]}>
-          {msg.text}
-        </Text>
+        <Text style={[styles.msg, { color: msg.isError ? theme.danger : theme.gnd }]}>{msg.text}</Text>
       ) : null}
 
-      <Pressable
-        onPress={handleCalculate}
-        style={[styles.btn, { backgroundColor: theme.wire }]}
-      >
+      <Pressable onPress={handleCalculate} style={[styles.btn, { backgroundColor: theme.wire }]}>
         <Text style={[styles.btnText, { color: theme.wireInk }]}>Calcular</Text>
       </Pressable>
 
       <Pressable
         onPress={handleClear}
-        style={[
-          styles.btn,
-          { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 },
-        ]}
+        style={[styles.btn, { backgroundColor: theme.surface, borderColor: theme.line, borderWidth: 1 }]}
       >
         <Text style={[styles.btnText, { color: theme.ink }]}>Limpiar</Text>
       </Pressable>
 
       <Text style={[styles.subHeading, { color: theme.ink }]}>Fórmulas de ayuda</Text>
+
+      <Pressable
+        onPress={() => setSymOpen(true)}
+        style={[styles.symBtn, { backgroundColor: theme.surface, borderColor: theme.line }]}
+      >
+        <Text style={[styles.symBtnText, { color: theme.wire }]}>¿Qué significa cada símbolo?</Text>
+      </Pressable>
+
       {FORMULA_GROUPS.map((group, idx) => {
         const isOpen = openGroup === idx;
         return (
@@ -122,20 +163,17 @@ export function CalculatorScreen({ theme }: Props) {
             key={group.title}
             style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}
           >
-            <Pressable
-              onPress={() => setOpenGroup(isOpen ? -1 : idx)}
-              style={styles.cardHeader}
-            >
+            <Pressable onPress={() => setOpenGroup(isOpen ? -1 : idx)} style={styles.cardHeader}>
               <Text style={[styles.cardTitle, { color: theme.ink }]}>{group.title}</Text>
-              <Text style={[styles.cardToggle, { color: theme.muted }]}>
-                {isOpen ? '−' : '+'}
-              </Text>
+              <Text style={[styles.cardToggle, { color: theme.muted }]}>{isOpen ? '−' : '+'}</Text>
             </Pressable>
             {isOpen &&
               group.items.map((item) => (
                 <View key={item.name} style={[styles.formulaRow, { borderTopColor: theme.line }]}>
                   <Text style={[styles.formulaName, { color: theme.muted }]}>{item.name}</Text>
-                  <Text style={[styles.formulaExpr, { color: theme.ink }]}>{item.expr}</Text>
+                  <Text selectable style={[styles.formulaExpr, { color: theme.ink }]}>
+                    {item.expr}
+                  </Text>
                   {item.note ? (
                     <Text style={[styles.formulaNote, { color: theme.muted }]}>{item.note}</Text>
                   ) : null}
@@ -144,6 +182,26 @@ export function CalculatorScreen({ theme }: Props) {
           </View>
         );
       })}
+
+      <Modal visible={symOpen} animationType="slide" transparent onRequestClose={() => setSymOpen(false)}>
+        <View style={styles.backdrop}>
+          <Pressable style={styles.backdropTap} onPress={() => setSymOpen(false)} />
+          <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
+            <ScrollView contentContainerStyle={styles.sheetContent}>
+              <Text style={[styles.heading, { color: theme.ink }]}>Simbología</Text>
+              <Text style={[styles.hint, { color: theme.muted }]}>
+                Las letras que verás en las fórmulas y lo que significan.
+              </Text>
+              {renderEntries(SYMBOLS)}
+              <Text style={[styles.subHeading, { color: theme.ink }]}>Prefijos</Text>
+              {renderEntries(PREFIXES)}
+            </ScrollView>
+            <Pressable onPress={() => setSymOpen(false)} style={[styles.btn, styles.closeBtn, { backgroundColor: theme.wire }]}>
+              <Text style={[styles.btnText, { color: theme.wireInk }]}>Cerrar</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -157,7 +215,6 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', marginBottom: 4 },
   input: {
     minHeight: 46,
-    borderWidth: 1,
     borderRadius: 10,
     paddingHorizontal: 12,
     fontSize: 16,
@@ -171,6 +228,15 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   btnText: { fontSize: 16, fontWeight: '600' },
+  symBtn: {
+    minHeight: 46,
+    borderWidth: 1,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+  symBtnText: { fontSize: 15, fontWeight: '600' },
   card: { borderWidth: 1, borderRadius: 12, marginBottom: 10, overflow: 'hidden' },
   cardHeader: {
     minHeight: 48,
@@ -185,4 +251,14 @@ const styles = StyleSheet.create({
   formulaName: { fontSize: 13 },
   formulaExpr: { fontSize: 17, fontWeight: '600', marginVertical: 2 },
   formulaNote: { fontSize: 13 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  backdropTap: { flex: 1 },
+  sheet: { maxHeight: '85%', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 18, paddingHorizontal: 16 },
+  sheetContent: { paddingBottom: 8 },
+  closeBtn: { marginBottom: 28 },
+  symRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1 },
+  symSymbol: { width: 74, fontSize: 18, fontWeight: '700' },
+  symInfo: { flex: 1 },
+  symName: { fontSize: 15 },
+  symUnit: { fontSize: 13 },
 });

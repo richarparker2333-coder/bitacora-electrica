@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { EXAMPLE_MEASUREMENTS, HOME_TILES } from './src/data/electricalData';
+import { APP_VERSION } from './src/version';
 import { isSupabaseConfigured } from './src/lib/supabase';
 import { CalculatorScreen } from './src/screens/CalculatorScreen';
 import { CommunityPlaceholderScreen } from './src/screens/CommunityPlaceholderScreen';
@@ -80,12 +81,16 @@ export default function App() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         <View style={styles.header}>
           <View>
             <Text style={[styles.title, { color: theme.ink }]}>Bitácora Eléctrica</Text>
             <Text style={[styles.subtitle, { color: theme.muted }]}>
-              {isSupabaseConfigured ? 'Modo en línea · Comunidad activa' : 'Tus mediciones, día por día'}
+              {(isSupabaseConfigured ? 'Modo en línea · Comunidad activa' : 'Tus mediciones, día por día') + ' · v' + APP_VERSION}
             </Text>
           </View>
           <View style={[styles.bolt, { backgroundColor: theme.volt }]}>
