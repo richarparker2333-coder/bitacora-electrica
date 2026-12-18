@@ -2,6 +2,19 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.2 — Calculadoras de fórmulas (2026-12-17)
+- La calculadora ya no solo resuelve la ley de Ohm: ahora calcula 13 fórmulas más, cada una con sus campos y resultados.
+  - Resistencias y capacitores en serie y paralelo.
+  - Potencia monofásica y trifásica (activa, reactiva, aparente y ángulo).
+  - Corrección del factor de potencia (cuánto capacitor poner, en monofásico, delta o estrella).
+  - Reactancia, impedancia y resonancia de un circuito RLC.
+  - Transformador: relación y corrientes nominales; eficiencia y regulación.
+  - Capacitor: constante de tiempo RC; carga y energía.
+  - Motor: velocidad síncrona, deslizamiento y frecuencia del rotor; potencia y eficiencia (con HP).
+  - Cable: resistencia y caída de tensión (cobre o aluminio, monofásico o trifásico).
+- Cada campo tiene unidades que se cambian con un toque (mA, A, kA; µF, nF…).
+- Los resultados se muestran con el prefijo adecuado (por ejemplo, 18.8 mW o 4.7 kΩ).
+
 ## 1.1 — Calculadora (2026-12-16)
 - Corregido: ya no hace falta tocar "Calcular" dos veces cuando el teclado está abierto (también en otras pantallas con formularios).
 - Los resultados se marcan con borde verde y se borran solos al cambiar un valor, así se puede recalcular sin limpiar.

@@ -9,6 +9,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { CalcCard } from '../components/CalcCard';
+import { CALCULATORS } from '../data/calculators';
 import { FORMULA_GROUPS, PREFIXES, SYMBOLS, solveOhmsLaw } from '../data/electricalData';
 import type { SymbolEntry } from '../data/electricalData';
 import type { ThemePalette } from '../theme/colors';
@@ -43,6 +45,7 @@ export function CalculatorScreen({ theme }: Props) {
   const [msg, setMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [openGroup, setOpenGroup] = useState<number>(0);
   const [symOpen, setSymOpen] = useState(false);
+  const [openCalc, setOpenCalc] = useState<string | null>(null);
 
   const edit = (key: Key, text: string) => {
     setVals((prev) => {
@@ -146,6 +149,20 @@ export function CalculatorScreen({ theme }: Props) {
       >
         <Text style={[styles.btnText, { color: theme.ink }]}>Limpiar</Text>
       </Pressable>
+
+      <Text style={[styles.subHeading, { color: theme.ink }]}>Otras calculadoras</Text>
+      <Text style={[styles.hint, { color: theme.muted }]}>
+        Toca una para abrirla. Toca la unidad de cada campo (mA, A, kA…) para cambiarla.
+      </Text>
+      {CALCULATORS.map((c) => (
+        <CalcCard
+          key={c.id}
+          calc={c}
+          theme={theme}
+          open={openCalc === c.id}
+          onToggle={() => setOpenCalc(openCalc === c.id ? null : c.id)}
+        />
+      ))}
 
       <Text style={[styles.subHeading, { color: theme.ink }]}>Fórmulas de ayuda</Text>
 
