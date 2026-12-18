@@ -2,6 +2,12 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.4 — Unidad por valor y dibujos de conexión (2026-12-18)
+- Resistencias y capacitores en serie o paralelo: cada valor tiene su propia unidad, así puedes mezclar, por ejemplo, 1 kΩ con 220 Ω, o 100 µF con 4700 nF.
+- Al agregar un valor nuevo, empieza con la misma unidad que el anterior.
+- Dibujo del circuito que cambia al elegir "En serie" o "En paralelo" y se ajusta al número de valores (de 2 a 8). Resistencias como rectángulos y capacitores como dos placas, con una frase que explica qué pasa con la corriente y la tensión.
+- Los ejemplos de serie y paralelo ahora muestran unidades mezcladas.
+
 ## 1.3 — Más claridad en las calculadoras (2026-12-17)
 - Resistencias y capacitores: ahora se elige "En serie" o "En paralelo" con un selector, y aparece una explicación de cada conexión.
 - Cada valor se escribe en su propio campo (Resistencia 1, Resistencia 2…), con botones para agregar o quitar hasta 8.

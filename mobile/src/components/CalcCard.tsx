@@ -3,6 +3,7 @@ import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 import { formatOutput, runCalculator, scalesOf } from '../data/calculators';
 import type { CalcDef, CalcExample, CalcResult, MultiInput, NumInput } from '../data/calculators';
 import type { ThemePalette } from '../theme/colors';
+import { ConnectionDiagram } from './ConnectionDiagram';
 
 interface Props {
   calc: CalcDef;
@@ -14,6 +15,7 @@ interface Props {
 export function CalcCard({ calc, theme, open, onToggle }: Props) {
   const [text, setText] = useState<Record<string, string>>({});
   const [multi, setMulti] = useState<Record<string, string[]>>({});
+  // Unidad elegida: "clave" para un campo, o "clave:fila" para cada valor de una lista.
   const [scale, setScale] = useState<Record<string, number>>({});
   const [choice, setChoice] = useState<Record<string, string>>({});
   const [result, setResult] = useState<CalcResult | null>(null);
@@ -21,6 +23,9 @@ export function CalcCard({ calc, theme, open, onToggle }: Props) {
 
   const rowsOf = (inp: MultiInput): string[] =>
     multi[inp.key] ?? Array.from({ length: inp.min }, () => '');
+
+  const scaleIndex = (inp: NumInput | MultiInput, row?: number): number =>
+    (row !== undefined ? scale[`${inp.key}:${row}`] : undefined) ?? scale[inp.key] ?? inp.scaleIdx ?? 0;
 
   const reset = () => {
     Keyboard.dismiss();
@@ -49,16 +54,17 @@ export function CalcCard({ calc, theme, open, onToggle }: Props) {
     setResult(runCalculator(calc, { text: t, multi: m, scale: s, choice: c }));
   };
 
-  const unitChip = (inp: NumInput | MultiInput) => {
+  const unitChip = (inp: NumInput | MultiInput, row?: number) => {
     const scales = scalesOf(inp);
-    const idx = scale[inp.key] ?? inp.scaleIdx ?? 0;
+    const idx = scaleIndex(inp, row);
     const unitText = (scales[idx]?.p ?? '') + inp.unit;
     if (!unitText) return null;
     if (scales.length > 1) {
+      const k = row !== undefined ? `${inp.key}:${row}` : inp.key;
       return (
         <Pressable
           onPress={() => {
-            setScale((p) => ({ ...p, [inp.key]: (idx + 1) % scales.length }));
+            setScale((p) => ({ ...p, [k]: (idx + 1) % scales.length }));
             setResult(null);
           }}
           style={[styles.chip, { backgroundColor: theme.bg, borderColor: theme.wire }]}
@@ -88,6 +94,14 @@ export function CalcCard({ calc, theme, open, onToggle }: Props) {
       style={[styles.input, { backgroundColor: theme.bg, borderColor: theme.line, color: theme.ink }]}
     />
   );
+
+  const addRow = (inp: MultiInput, rows: string[]) => {
+    // El valor nuevo empieza con la misma unidad que el anterior.
+    const inherited = scaleIndex(inp, rows.length - 1);
+    setScale((p) => ({ ...p, [`${inp.key}:${rows.length}`]: inherited }));
+    setMulti((p) => ({ ...p, [inp.key]: [...rows, ''] }));
+    setResult(null);
+  };
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.line }]}>
@@ -133,6 +147,10 @@ export function CalcCard({ calc, theme, open, onToggle }: Props) {
           {calc.inputs.map((inp) => {
             if (inp.kind === 'choice') {
               const current = choice[inp.key] ?? inp.default;
+              const diagram = calc.diagram && inp.key === calc.diagram.modeKey ? calc.diagram : null;
+              const diagramInput = diagram
+                ? calc.inputs.find((x): x is MultiInput => x.kind === 'multi' && x.key === diagram.multiKey)
+                : undefined;
               return (
                 <View key={inp.key} style={styles.field}>
                   <Text style={[styles.label, { color: theme.ink }]}>{inp.label}</Text>
@@ -161,6 +179,16 @@ export function CalcCard({ calc, theme, open, onToggle }: Props) {
                   {inp.help?.[current] ? (
                     <Text style={[styles.help, { color: theme.muted }]}>{inp.help[current]}</Text>
                   ) : null}
+                  {diagram && diagramInput ? (
+                    <ConnectionDiagram
+                      kind={current === 'paralelo' ? 'paralelo' : 'serie'}
+                      count={rowsOf(diagramInput).length}
+                      component={diagram.component}
+                      prefix={diagram.prefix}
+                      caption={diagram.captions[current] ?? ''}
+                      theme={theme}
+                    />
+                  ) : null}
                 </View>
               );
             }
@@ -173,25 +201,22 @@ export function CalcCard({ calc, theme, open, onToggle }: Props) {
               };
               return (
                 <View key={inp.key} style={styles.field}>
-                  <View style={styles.multiHead}>
-                    <Text style={[styles.label, { color: theme.ink, marginBottom: 0 }]}>{inp.label}</Text>
-                    {unitChip(inp)}
-                  </View>
+                  <Text style={[styles.label, { color: theme.ink }]}>{inp.label}</Text>
+                  <Text style={[styles.rowHint, { color: theme.muted }]}>
+                    Cada valor tiene su propia unidad: toca la unidad para cambiarla.
+                  </Text>
                   {rows.map((val, idx) => (
                     <View key={idx} style={[styles.inputRow, styles.multiRow]}>
                       <Text style={[styles.rowName, { color: theme.muted }]}>
                         {inp.itemLabel} {idx + 1}
                       </Text>
-                      {input(
-                        val,
-                        (t) => setRows(rows.map((x, j) => (j === idx ? t : x))),
-                        inp.placeholder,
-                      )}
+                      {input(val, (t) => setRows(rows.map((x, j) => (j === idx ? t : x))), inp.placeholder)}
+                      {unitChip(inp, idx)}
                     </View>
                   ))}
                   <View style={styles.multiBtns}>
                     {rows.length < inp.max ? (
-                      <Pressable onPress={() => setRows([...rows, ''])} style={styles.linkBtn}>
+                      <Pressable onPress={() => addRow(inp, rows)} style={styles.linkBtn}>
                         <Text style={[styles.linkText, { color: theme.wire }]}>
                           + Agregar {inp.itemLabel.toLowerCase()}
                         </Text>
@@ -278,10 +303,10 @@ const styles = StyleSheet.create({
   field: { marginTop: 10 },
   label: { fontSize: 13, fontWeight: '600', marginBottom: 4 },
   help: { fontSize: 13, lineHeight: 18, marginTop: 8 },
+  rowHint: { fontSize: 12, marginBottom: 8 },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  multiHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   multiRow: { marginBottom: 6 },
-  rowName: { width: 104, fontSize: 13 },
+  rowName: { width: 92, fontSize: 13 },
   multiBtns: { flexDirection: 'row', gap: 18, marginTop: 2 },
   linkBtn: { minHeight: 40, justifyContent: 'center' },
   linkText: { fontSize: 14, fontWeight: '600' },

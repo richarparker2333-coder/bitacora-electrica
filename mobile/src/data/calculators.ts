@@ -94,9 +94,18 @@ export interface Vals {
   c: Record<string, string>;
 }
 
+export interface DiagramDef {
+  component: 'resistor' | 'capacitor';
+  prefix: string; // 'R' o 'C'
+  modeKey: string; // opción que dice serie o paralelo
+  multiKey: string; // campo con los valores
+  captions: Record<string, string>;
+}
+
 export interface CalcDef {
   id: string;
   examples: CalcExample[];
+  diagram?: DiagramDef;
   title: string;
   subtitle: string;
   formula: string;
@@ -128,11 +137,12 @@ const fpInput = (label = 'Factor de potencia (cos φ)', key = 'fp', optional = f
 const EXAMPLES: Record<string, CalcExample[]> = {
   'res-sp': [
     {
-      title: 'tres resistencias en serie',
+      title: 'tres resistencias en serie (con unidades distintas)',
       story:
-        'Para proteger un LED armas una cadena con tres resistencias de 100 Ω, 220 Ω y 330 Ω, una después de otra. En serie se suman: 100 + 220 + 330 = 650 Ω.',
+        'Para limitar la corriente de un LED armas una cadena con una resistencia de 1 kΩ, una de 220 Ω y una de 330 Ω, una después de otra. Fíjate que cada una tiene su propia unidad: 1 kΩ son 1000 Ω. En serie se suman: 1000 + 220 + 330 = 1550 Ω.',
       choice: { modo: 'serie' },
-      multi: { r: ['100', '220', '330'] },
+      multi: { r: ['1', '220', '330'] },
+      scale: { 'r:0': 2, 'r:1': 1, 'r:2': 1 },
     },
     {
       title: 'dos resistencias iguales en paralelo',
@@ -144,11 +154,12 @@ const EXAMPLES: Record<string, CalcExample[]> = {
   ],
   'cap-sp': [
     {
-      title: 'capacitores de arranque en paralelo',
+      title: 'capacitores en paralelo (µF y nF)',
       story:
-        'Un motor monofásico necesita más capacitancia de la que tienes en un solo capacitor. Conectas en paralelo uno de 100 µF, uno de 47 µF y uno de 10 µF, y se suman: 157 µF.',
+        'Un motor monofásico necesita más capacitancia de la que tienes en un solo capacitor. Conectas en paralelo uno de 100 µF, uno de 47 µF y uno de 4700 nF (que son 4.7 µF). Se suman, y la calculadora hace la conversión: 151.7 µF.',
       choice: { modo: 'paralelo' },
-      multi: { c: ['100', '47', '10'] },
+      multi: { c: ['100', '47', '4700'] },
+      scale: { 'c:0': 2, 'c:1': 2, 'c:2': 1 },
     },
     {
       title: 'dos capacitores en serie',
@@ -256,6 +267,16 @@ export const CALCULATORS: CalcDef[] = [
   {
     id: 'res-sp',
     examples: EXAMPLES['res-sp'],
+    diagram: {
+      component: 'resistor',
+      prefix: 'R',
+      modeKey: 'modo',
+      multiKey: 'r',
+      captions: {
+        serie: 'Un solo camino: la misma corriente pasa por todas las resistencias.',
+        paralelo: 'Varios caminos: la corriente se reparte y todas tienen la misma tensión.',
+      },
+    },
     title: 'Resistencias en serie y paralelo',
     subtitle: 'Elige cómo están conectadas y escribe cada valor',
     formula: 'Serie: RT = R₁ + R₂ + …    Paralelo: 1/RT = 1/R₁ + 1/R₂ + …',
@@ -298,6 +319,16 @@ export const CALCULATORS: CalcDef[] = [
   {
     id: 'cap-sp',
     examples: EXAMPLES['cap-sp'],
+    diagram: {
+      component: 'capacitor',
+      prefix: 'C',
+      modeKey: 'modo',
+      multiKey: 'c',
+      captions: {
+        serie: 'Un solo camino: todos guardan la misma carga y la tensión se reparte entre ellos.',
+        paralelo: 'Varios caminos: todos tienen la misma tensión y las cargas se suman.',
+      },
+    },
     title: 'Capacitores en serie y paralelo',
     subtitle: 'Elige cómo están conectados y escribe cada valor',
     formula: 'Serie: 1/CT = 1/C₁ + 1/C₂ + …    Paralelo: CT = C₁ + C₂ + …',
@@ -712,7 +743,9 @@ export function runCalculator(calc: CalcDef, raw: RawState): CalcResult {
         const v = Number(rows[idx].replace(',', '.'));
         if (!Number.isFinite(v)) return fail(`Revisa "${inp.itemLabel} ${idx + 1}": no es un número válido.`);
         if (v <= 0) return fail(`"${inp.itemLabel} ${idx + 1}" debe ser mayor que 0.`);
-        nums.push(v * factor);
+        // Cada valor puede tener su propia unidad (por ejemplo 1 kΩ junto a 220 Ω).
+        const si = raw.scale[`${inp.key}:${idx}`] ?? raw.scale[inp.key] ?? inp.scaleIdx ?? 0;
+        nums.push(v * (scales[si]?.f ?? 1));
       }
       if (nums.length < inp.min) return fail(`Llena al menos ${inp.min} valores (${inp.itemLabel.toLowerCase()}s).`);
       l[inp.key] = nums;
