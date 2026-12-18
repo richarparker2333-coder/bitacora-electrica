@@ -2,6 +2,12 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.3 — Más claridad en las calculadoras (2026-12-17)
+- Resistencias y capacitores: ahora se elige "En serie" o "En paralelo" con un selector, y aparece una explicación de cada conexión.
+- Cada valor se escribe en su propio campo (Resistencia 1, Resistencia 2…), con botones para agregar o quitar hasta 8.
+- Todas las calculadoras tienen botones de **ejemplo** con una situación real o hipotética que explica el contexto; con "Usar estos valores" se cargan y se calculan solos.
+- La ley de Ohm también tiene su ejemplo (una plancha).
+
 ## 1.2 — Calculadoras de fórmulas (2026-12-17)
 - La calculadora ya no solo resuelve la ley de Ohm: ahora calcula 13 fórmulas más, cada una con sus campos y resultados.
   - Resistencias y capacitores en serie y paralelo.

@@ -44,15 +44,17 @@ export interface NumInput {
   placeholder?: string;
 }
 
-export interface ListInput {
-  kind: 'list';
+export interface MultiInput {
+  kind: 'multi';
   key: string;
   label: string;
+  itemLabel: string; // "Resistencia" -> "Resistencia 1", "Resistencia 2"...
   unit: string;
   scales?: Scale[];
   scaleIdx?: number;
+  min: number;
+  max: number;
   placeholder?: string;
-  hint?: string;
 }
 
 export interface ChoiceInput {
@@ -61,9 +63,19 @@ export interface ChoiceInput {
   label: string;
   options: { value: string; label: string }[];
   default: string;
+  help?: Record<string, string>; // explicación que se muestra según la opción elegida
 }
 
-export type CalcInput = NumInput | ListInput | ChoiceInput;
+export type CalcInput = NumInput | MultiInput | ChoiceInput;
+
+export interface CalcExample {
+  title: string;
+  story: string;
+  text?: Record<string, string>;
+  scale?: Record<string, number>;
+  choice?: Record<string, string>;
+  multi?: Record<string, string[]>;
+}
 
 export interface Output {
   label: string;
@@ -84,6 +96,7 @@ export interface Vals {
 
 export interface CalcDef {
   id: string;
+  examples: CalcExample[];
   title: string;
   subtitle: string;
   formula: string;
@@ -107,65 +120,226 @@ const fpInput = (label = 'Factor de potencia (cos φ)', key = 'fp', optional = f
   optional,
 });
 
+
+// ---------------------------------------------------------------------------
+// Ejemplos para entender cada calculadora (situaciones reales o hipotéticas)
+// ---------------------------------------------------------------------------
+
+const EXAMPLES: Record<string, CalcExample[]> = {
+  'res-sp': [
+    {
+      title: 'tres resistencias en serie',
+      story:
+        'Para proteger un LED armas una cadena con tres resistencias de 100 Ω, 220 Ω y 330 Ω, una después de otra. En serie se suman: 100 + 220 + 330 = 650 Ω.',
+      choice: { modo: 'serie' },
+      multi: { r: ['100', '220', '330'] },
+    },
+    {
+      title: 'dos resistencias iguales en paralelo',
+      story:
+        'Necesitas 50 Ω y solo tienes dos resistencias de 100 Ω. Si las conectas en paralelo, la corriente se reparte por dos caminos y el total queda en la mitad: 50 Ω. Fíjate que el total es menor que cualquiera de las dos.',
+      choice: { modo: 'paralelo' },
+      multi: { r: ['100', '100'] },
+    },
+  ],
+  'cap-sp': [
+    {
+      title: 'capacitores de arranque en paralelo',
+      story:
+        'Un motor monofásico necesita más capacitancia de la que tienes en un solo capacitor. Conectas en paralelo uno de 100 µF, uno de 47 µF y uno de 10 µF, y se suman: 157 µF.',
+      choice: { modo: 'paralelo' },
+      multi: { c: ['100', '47', '10'] },
+    },
+    {
+      title: 'dos capacitores en serie',
+      story:
+        'Necesitas un capacitor que aguante más tensión de la que soporta uno solo. Pones en serie dos de 100 µF: la tensión se reparte entre ambos y la capacitancia total baja a la mitad, 50 µF.',
+      choice: { modo: 'serie' },
+      multi: { c: ['100', '100'] },
+    },
+  ],
+  'pot-mono': [
+    {
+      title: 'aire acondicionado de ventana',
+      story:
+        'Un aire acondicionado de ventana se conecta a 120 V, consume 10 A y su factor de potencia es 0.85. La potencia que realmente aprovecha es de unos 1.02 kW, aunque la red le entrega 1.2 kVA.',
+      text: { v: '120', i: '10', fp: '0.85' },
+    },
+  ],
+  'pot-tri': [
+    {
+      title: 'motor de una bomba de agua',
+      story:
+        'Un motor trifásico de 220 V toma 13.5 A de cada línea con factor de potencia 0.86. Su potencia activa es de unos 4.42 kW.',
+      text: { v: '220', i: '13.5', fp: '0.86' },
+    },
+  ],
+  'corr-fp': [
+    {
+      title: 'taller con motores y mal factor de potencia',
+      story:
+        'Un taller trifásico de 220 V consume 50 kW con factor de potencia 0.80, y la empresa eléctrica lo penaliza. Para subirlo a 0.95 con un banco de capacitores en delta se necesitan unos 21 kVAR, es decir, cerca de 385 µF por fase.',
+      text: { p: '50', fp1: '0.8', fp2: '0.95', v: '220', f: '60' },
+      choice: { con: 'delta' },
+    },
+  ],
+  rlc: [
+    {
+      title: 'filtro con bobina y capacitor',
+      story:
+        'Un circuito de 60 Hz tiene una resistencia de 10 Ω, una bobina de 100 mH y un capacitor de 10 µF en serie. Predomina el capacitor y la impedancia es de unos 228 Ω. Este circuito resonaría a unos 159 Hz.',
+      text: { r: '10', l: '100', c: '10', f: '60' },
+    },
+  ],
+  'trafo-i': [
+    {
+      title: 'transformador de poste',
+      story:
+        'Un transformador trifásico de 75 kVA baja la tensión de 13 800 V a 220 V. Del lado de alta toma unos 3.1 A, y del lado de baja entrega unos 197 A. La relación de transformación es de 62.7.',
+      text: { v1: '13800', v2: '220', s: '75' },
+      choice: { sis: 'tri' },
+    },
+  ],
+  'trafo-ef': [
+    {
+      title: 'transformador a plena carga',
+      story:
+        'Un transformador entrega 60 kW con 300 W de pérdidas en el hierro y 800 W en el cobre. Sin carga el secundario marca 240 V y a plena carga 230 V. Su eficiencia es de 98.2 % y su regulación de 4.35 %.',
+      text: { pout: '60', pfe: '300', pcu: '800', vvac: '240', vcar: '230' },
+    },
+  ],
+  rc: [
+    {
+      title: 'cargar un capacitor con una resistencia',
+      story:
+        'Un capacitor de 100 µF se carga a través de una resistencia de 10 kΩ conectada a una fuente de 12 V. La constante de tiempo es 1 s. Después de 1 s el capacitor ya está al 63 % (unos 7.6 V), y tarda unos 5 s en llenarse casi del todo.',
+      text: { r: '10', c: '100', v: '12', t: '1' },
+    },
+  ],
+  'cap-e': [
+    {
+      title: 'capacitor de una fuente de poder',
+      story:
+        'El capacitor de filtro de una fuente es de 1000 µF y trabaja a 25 V. Almacena 25 mC de carga y 312.5 mJ de energía. Esa energía sale de golpe al descargarse, por eso conviene descargar los capacitores antes de trabajar en la fuente.',
+      text: { c: '1000', v: '25' },
+    },
+  ],
+  'motor-vel': [
+    {
+      title: 'motor de 4 polos',
+      story:
+        'En una red de 60 Hz, un motor de 4 polos tiene velocidad síncrona de 1800 rpm. Si en la placa o con un tacómetro mides 1750 rpm, el deslizamiento es 2.78 % y el rotor ve una frecuencia de apenas 1.67 Hz.',
+      text: { f: '60', p: '4', n: '1750' },
+    },
+  ],
+  'motor-pot': [
+    {
+      title: 'motor trifásico de una bomba',
+      story:
+        'Un motor de 220 V toma 13.5 A con factor de potencia 0.86 y eficiencia de 90 %. Consume 4.42 kW de la red y entrega unos 3.98 kW al eje, que son cerca de 5.3 HP.',
+      text: { v: '220', i: '13.5', fp: '0.86', eta: '90' },
+      choice: { sis: 'tri' },
+    },
+  ],
+  cable: [
+    {
+      title: 'cable de cobre hasta una carga lejana',
+      story:
+        'Una carga monofásica de 20 A a 120 V está a 30 m, y la alimentas con cable de cobre de 4 mm². La caída de tensión es de 5.16 V, o sea 4.3 %. Es bastante: conviene un cable más grueso.',
+      text: { l: '30', a: '4', i: '20', v: '120' },
+      choice: { mat: 'cu', sis: 'mono' },
+    },
+  ],
+};
+
 export const CALCULATORS: CalcDef[] = [
   {
     id: 'res-sp',
+    examples: EXAMPLES['res-sp'],
     title: 'Resistencias en serie y paralelo',
-    subtitle: 'Resistencia total de varias resistencias',
+    subtitle: 'Elige cómo están conectadas y escribe cada valor',
     formula: 'Serie: RT = R₁ + R₂ + …    Paralelo: 1/RT = 1/R₁ + 1/R₂ + …',
+    note: 'En paralelo, la resistencia total siempre es menor que la más pequeña.',
     inputs: [
       {
-        kind: 'list',
+        kind: 'choice',
+        key: 'modo',
+        label: '¿Cómo están conectadas?',
+        options: [
+          { value: 'serie', label: 'En serie' },
+          { value: 'paralelo', label: 'En paralelo' },
+        ],
+        default: 'serie',
+        help: {
+          serie: 'En serie: una después de otra, por el mismo camino. La corriente es la misma en todas y las resistencias se suman.',
+          paralelo: 'En paralelo: una al lado de otra, cada una en su propio camino. La tensión es la misma en todas y la corriente se reparte.',
+        },
+      },
+      {
+        kind: 'multi',
         key: 'r',
-        label: 'Resistencias',
+        label: 'Valores',
+        itemLabel: 'Resistencia',
         unit: 'Ω',
         scales: S_STD,
         scaleIdx: 1,
-        placeholder: '100, 220, 330',
-        hint: 'Separa con espacios o comas. Usa punto para los decimales.',
+        min: 2,
+        max: 8,
+        placeholder: '100',
       },
     ],
-    compute: ({ l }) => {
+    compute: ({ l, c }) => {
       const r = l.r;
-      if (r.length < 2) return fail('Escribe al menos dos resistencias.');
-      const serie = r.reduce((a, b) => a + b, 0);
-      const paralelo = 1 / r.reduce((a, b) => a + 1 / b, 0);
-      return done([
-        { label: 'En serie', value: serie, unit: 'Ω' },
-        { label: 'En paralelo', value: paralelo, unit: 'Ω' },
-      ]);
+      const paralelo = c.modo === 'paralelo';
+      const total = paralelo ? 1 / r.reduce((a, b) => a + 1 / b, 0) : r.reduce((a, b) => a + b, 0);
+      return done([{ label: paralelo ? 'Resistencia total en paralelo' : 'Resistencia total en serie', value: total, unit: 'Ω' }]);
     },
   },
   {
     id: 'cap-sp',
+    examples: EXAMPLES['cap-sp'],
     title: 'Capacitores en serie y paralelo',
-    subtitle: 'Capacitancia total de varios capacitores',
+    subtitle: 'Elige cómo están conectados y escribe cada valor',
     formula: 'Serie: 1/CT = 1/C₁ + 1/C₂ + …    Paralelo: CT = C₁ + C₂ + …',
+    note: 'Con los capacitores es al revés que con las resistencias: en paralelo se suman, en serie el total baja.',
     inputs: [
       {
-        kind: 'list',
+        kind: 'choice',
+        key: 'modo',
+        label: '¿Cómo están conectados?',
+        options: [
+          { value: 'serie', label: 'En serie' },
+          { value: 'paralelo', label: 'En paralelo' },
+        ],
+        default: 'paralelo',
+        help: {
+          serie: 'En serie: uno después de otro. La capacitancia total baja, pero el conjunto aguanta más tensión.',
+          paralelo: 'En paralelo: uno al lado de otro. Las capacitancias se suman y todos ven la misma tensión.',
+        },
+      },
+      {
+        kind: 'multi',
         key: 'c',
-        label: 'Capacitores',
+        label: 'Valores',
+        itemLabel: 'Capacitor',
         unit: 'F',
         scales: S_CAP,
         scaleIdx: 2,
-        placeholder: '100, 47, 10',
-        hint: 'Separa con espacios o comas. Usa punto para los decimales.',
+        min: 2,
+        max: 8,
+        placeholder: '100',
       },
     ],
-    compute: ({ l }) => {
-      const c = l.c;
-      if (c.length < 2) return fail('Escribe al menos dos capacitores.');
-      const serie = 1 / c.reduce((a, b) => a + 1 / b, 0);
-      const paralelo = c.reduce((a, b) => a + b, 0);
-      return done([
-        { label: 'En serie', value: serie, unit: 'F' },
-        { label: 'En paralelo', value: paralelo, unit: 'F' },
-      ]);
+    compute: ({ l, c }) => {
+      const cap = l.c;
+      const paralelo = c.modo === 'paralelo';
+      const total = paralelo ? cap.reduce((a, b) => a + b, 0) : 1 / cap.reduce((a, b) => a + 1 / b, 0);
+      return done([{ label: paralelo ? 'Capacitancia total en paralelo' : 'Capacitancia total en serie', value: total, unit: 'F' }]);
     },
   },
   {
     id: 'pot-mono',
+    examples: EXAMPLES['pot-mono'],
     title: 'Potencia monofásica (CA)',
     subtitle: 'Potencia activa, reactiva y aparente',
     formula: 'P = V · I · cos φ    S = V · I    Q = V · I · sen φ',
@@ -189,6 +363,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'pot-tri',
+    examples: EXAMPLES['pot-tri'],
     title: 'Potencia trifásica (CA)',
     subtitle: 'Con tensión y corriente de línea',
     formula: 'P = √3 · VL · IL · cos φ    S = √3 · VL · IL',
@@ -212,6 +387,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'corr-fp',
+    examples: EXAMPLES['corr-fp'],
     title: 'Corrección del factor de potencia',
     subtitle: 'Capacitores para mejorar el factor de potencia',
     formula: 'Qc = P · (tan φ₁ − tan φ₂)    C = Qc / (2π · f · V²)',
@@ -254,6 +430,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'rlc',
+    examples: EXAMPLES['rlc'],
     title: 'Reactancia, impedancia y resonancia',
     subtitle: 'Circuito RLC en serie',
     formula: 'XL = 2π·f·L    XC = 1/(2π·f·C)    Z = √(R² + (XL − XC)²)    f₀ = 1/(2π·√(L·C))',
@@ -285,6 +462,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'trafo-i',
+    examples: EXAMPLES['trafo-i'],
     title: 'Transformador: relación y corrientes',
     subtitle: 'Corriente nominal del primario y del secundario',
     formula: 'a = V₁ / V₂    Monofásico: I = S / V    Trifásico: I = S / (√3 · VL)',
@@ -315,6 +493,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'trafo-ef',
+    examples: EXAMPLES['trafo-ef'],
     title: 'Transformador: eficiencia y regulación',
     subtitle: 'Con las pérdidas en el hierro y en el cobre',
     formula: 'η = Psal / (Psal + PFe + PCu) × 100    Reg = (Vvacío − Vcarga) / Vcarga × 100',
@@ -343,6 +522,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'rc',
+    examples: EXAMPLES['rc'],
     title: 'Capacitor: constante de tiempo RC',
     subtitle: 'Cuánto tarda en cargarse un capacitor',
     formula: 'τ = R · C    v(t) = V · (1 − e^(−t/τ))',
@@ -370,6 +550,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'cap-e',
+    examples: EXAMPLES['cap-e'],
     title: 'Capacitor: carga y energía',
     subtitle: 'Cuánto almacena un capacitor',
     formula: 'Q = C · V    E = ½ · C · V²',
@@ -387,6 +568,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'motor-vel',
+    examples: EXAMPLES['motor-vel'],
     title: 'Motor: velocidad y deslizamiento',
     subtitle: 'Velocidad síncrona y frecuencia en el rotor',
     formula: 'ns = 120 · f / p    s = (ns − n) / ns    f₂ = s · f',
@@ -413,6 +595,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'motor-pot',
+    examples: EXAMPLES['motor-pot'],
     title: 'Motor: potencia y eficiencia',
     subtitle: 'Potencia eléctrica de entrada y mecánica de salida',
     formula: 'Pent = √3 · VL · IL · cos φ    Psal = Pent · η    1 HP ≈ 746 W',
@@ -448,6 +631,7 @@ export const CALCULATORS: CalcDef[] = [
   },
   {
     id: 'cable',
+    examples: EXAMPLES['cable'],
     title: 'Cable: caída de tensión',
     subtitle: 'Resistencia y caída de tensión de un conductor',
     formula: 'R = ρ · L / A    Monofásico: ΔV = 2 · I · R    Trifásico: ΔV = √3 · I · R',
@@ -499,11 +683,12 @@ export const CALCULATORS: CalcDef[] = [
 
 export interface RawState {
   text: Record<string, string>;
+  multi: Record<string, string[]>;
   scale: Record<string, number>;
   choice: Record<string, string>;
 }
 
-export function scalesOf(inp: NumInput | ListInput): Scale[] {
+export function scalesOf(inp: NumInput | MultiInput): Scale[] {
   return inp.scales ?? S_ONE;
 }
 
@@ -519,18 +704,22 @@ export function runCalculator(calc: CalcDef, raw: RawState): CalcResult {
     }
     const scales = scalesOf(inp);
     const factor = scales[raw.scale[inp.key] ?? inp.scaleIdx ?? 0]?.f ?? 1;
-    const text = (raw.text[inp.key] ?? '').trim();
-
-    if (inp.kind === 'list') {
-      const parts = text.split(/[\s,;]+/).filter(Boolean);
-      if (parts.length === 0) return fail(`Escribe los valores de "${inp.label}".`);
-      const nums = parts.map((x) => Number(x));
-      if (nums.some((x) => !Number.isFinite(x))) return fail(`Revisa "${inp.label}": hay un valor que no es un número.`);
-      if (nums.some((x) => x <= 0)) return fail(`Los valores de "${inp.label}" deben ser mayores que 0.`);
-      l[inp.key] = nums.map((x) => x * factor);
+    if (inp.kind === 'multi') {
+      const rows = (raw.multi[inp.key] ?? []).map((x) => x.trim());
+      const nums: number[] = [];
+      for (let idx = 0; idx < rows.length; idx++) {
+        if (rows[idx] === '') continue;
+        const v = Number(rows[idx].replace(',', '.'));
+        if (!Number.isFinite(v)) return fail(`Revisa "${inp.itemLabel} ${idx + 1}": no es un número válido.`);
+        if (v <= 0) return fail(`"${inp.itemLabel} ${idx + 1}" debe ser mayor que 0.`);
+        nums.push(v * factor);
+      }
+      if (nums.length < inp.min) return fail(`Llena al menos ${inp.min} valores (${inp.itemLabel.toLowerCase()}s).`);
+      l[inp.key] = nums;
       continue;
     }
 
+    const text = (raw.text[inp.key] ?? '').trim();
     if (text === '') {
       if (!inp.optional) return fail(`Falta "${inp.label}".`);
       n[inp.key] = inp.default;

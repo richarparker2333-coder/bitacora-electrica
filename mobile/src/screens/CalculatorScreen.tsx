@@ -46,6 +46,7 @@ export function CalculatorScreen({ theme }: Props) {
   const [openGroup, setOpenGroup] = useState<number>(0);
   const [symOpen, setSymOpen] = useState(false);
   const [openCalc, setOpenCalc] = useState<string | null>(null);
+  const [ohmExample, setOhmExample] = useState(false);
 
   const edit = (key: Key, text: string) => {
     setVals((prev) => {
@@ -150,6 +151,37 @@ export function CalculatorScreen({ theme }: Props) {
         <Text style={[styles.btnText, { color: theme.ink }]}>Limpiar</Text>
       </Pressable>
 
+      <Pressable
+        onPress={() => setOhmExample(!ohmExample)}
+        style={[styles.exBtn, { backgroundColor: theme.surface, borderColor: theme.wire }]}
+      >
+        <Text style={[styles.exBtnText, { color: theme.wire }]}>
+          {ohmExample ? '− ' : '+ '}Ejemplo: una plancha
+        </Text>
+      </Pressable>
+      {ohmExample ? (
+        <View style={[styles.exBox, { backgroundColor: theme.surface, borderColor: theme.line }]}>
+          <Text style={[styles.exStory, { color: theme.ink }]}>
+            Una plancha se conecta a un tomacorriente de 120 V y consume 8 A. Escribes V = 120 e I = 8, y la
+            calculadora te dice que su resistencia es de 15 Ω y que usa 960 W.
+          </Text>
+          <Pressable
+            onPress={() => {
+              Keyboard.dismiss();
+              const res = solveOhmsLaw({ v: 120, i: 8, r: null, p: null });
+              if (res.ok) {
+                setVals({ v: '120', i: '8', r: res.r, p: res.p });
+                setAuto(['r', 'p']);
+                setMsg({ text: 'Listo. Cambia cualquier valor para calcular de nuevo.', isError: false });
+              }
+            }}
+            style={[styles.exUse, { backgroundColor: theme.wire }]}
+          >
+            <Text style={[styles.btnText, { color: theme.wireInk }]}>Usar estos valores</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       <Text style={[styles.subHeading, { color: theme.ink }]}>Otras calculadoras</Text>
       <Text style={[styles.hint, { color: theme.muted }]}>
         Toca una para abrirla. Toca la unidad de cada campo (mA, A, kA…) para cambiarla.
@@ -224,6 +256,11 @@ export function CalculatorScreen({ theme }: Props) {
 }
 
 const styles = StyleSheet.create({
+  exBtn: { minHeight: 44, borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, justifyContent: 'center', marginTop: 12 },
+  exBtnText: { fontSize: 14, fontWeight: '600' },
+  exBox: { borderWidth: 1, borderRadius: 10, padding: 12, marginTop: 8 },
+  exStory: { fontSize: 14, lineHeight: 20 },
+  exUse: { minHeight: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
   heading: { fontSize: 22, fontWeight: '700', marginBottom: 4 },
   subHeading: { fontSize: 20, fontWeight: '700', marginTop: 22, marginBottom: 10 },
   hint: { fontSize: 14, marginBottom: 12 },
