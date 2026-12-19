@@ -2,6 +2,17 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.5 — Nuevo diseño oscuro con turquesa (2026-12-18)
+- Tema oscuro con acentos turquesa en toda la app (fondo oscuro, tarjetas con relieve, botones turquesa). Ahora siempre se ve en oscuro.
+- Cada magnitud tiene su color en la calculadora: voltaje turquesa, corriente lila, resistencia durazno y potencia rosa.
+- Calculadora con pantalla de lista y una pantalla independiente por calculadora, con botón para volver y deslizado suave al entrar.
+- Ley de Ohm con casillas de colores, unidad que se cambia en cada casilla, botón Limpiar y ejemplo de la plancha.
+- Resultados en tarjeta apilada con cifras grandes y las demás cifras debajo.
+- Medidor del factor de potencia en las calculadoras de potencia y de motor.
+- Dibujos de serie y paralelo con colores por componente y fondo de vidrio.
+- Fórmulas de ayuda en su propia pantalla, con grupos desplegables y ventana de símbolos con colores por magnitud.
+- Las tarjetas de inicio tienen relieve y el ícono redondo turquesa.
+
 ## 1.4 — Unidad por valor y dibujos de conexión (2026-12-18)
 - Resistencias y capacitores en serie o paralelo: cada valor tiene su propia unidad, así puedes mezclar, por ejemplo, 1 kΩ con 220 Ω, o 100 µF con 4700 nF.
 - Al agregar un valor nuevo, empieza con la misma unidad que el anterior.

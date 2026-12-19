@@ -8,7 +8,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useColorScheme,
   View,
 } from 'react-native';
 import { EXAMPLE_MEASUREMENTS, HOME_TILES } from './src/data/electricalData';
@@ -19,7 +18,7 @@ import { CommunityPlaceholderScreen } from './src/screens/CommunityPlaceholderSc
 import { FactsScreen } from './src/screens/FactsScreen';
 import { LogScreen } from './src/screens/LogScreen';
 import { NewsScreen } from './src/screens/NewsScreen';
-import { DARK_THEME, LIGHT_THEME } from './src/theme/colors';
+import { DARK_THEME } from './src/theme/colors';
 import type { Measurement, MeasurementPreset, TabKey } from './src/types/app';
 
 const STORAGE_KEY = 'bitacora-electrica-v1';
@@ -32,8 +31,7 @@ function getTodayKey(): string {
 }
 
 export default function App() {
-  const scheme = useColorScheme();
-  const theme = scheme === 'dark' ? DARK_THEME : LIGHT_THEME;
+  const theme = DARK_THEME;
 
   const [tab, setTab] = useState<TabKey>('home');
   const [measurements, setMeasurements] = useState<Measurement[]>([]);
@@ -80,7 +78,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.bg }]}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
@@ -114,10 +112,10 @@ export default function App() {
                   onPress={() => setTab(tile.key)}
                   style={[
                     styles.tile,
-                    { backgroundColor: theme.surface, borderColor: theme.line },
+                    { backgroundColor: theme.card2, borderColor: theme.line },
                   ]}
                 >
-                  <View style={[styles.tileIcon, { backgroundColor: theme.volt }]}>
+                  <View style={[styles.tileIcon, { backgroundColor: theme.wire }]}>
                     <Text style={styles.tileBadge}>{tile.badge}</Text>
                   </View>
                   <Text style={[styles.tileTitle, { color: theme.ink }]}>{tile.title}</Text>
@@ -202,12 +200,17 @@ const styles = StyleSheet.create({
     width: '48%',
     minHeight: 150,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 22,
     padding: 14,
     gap: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 5, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 12,
+    elevation: 6,
   },
-  tileIcon: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  tileBadge: { fontSize: 12, fontWeight: '800', color: '#16202b' },
+  tileIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  tileBadge: { fontSize: 12, fontWeight: '800', color: '#06231f' },
   tileTitle: { fontSize: 17, fontWeight: '700', marginTop: 4 },
   tileSub: { fontSize: 13, lineHeight: 18 },
   sectionTitle: { fontSize: 22, fontWeight: '700', marginBottom: 4 },

@@ -18,24 +18,25 @@ interface SymbolProps {
   label: string;
   width: number;
   small: boolean;
+  color: string;
   theme: ThemePalette;
 }
 
-function Symbol({ component, label, width, small, theme }: SymbolProps) {
+function Symbol({ component, label, width, small, color, theme }: SymbolProps) {
   const fontSize = small ? 10 : 12;
   if (component === 'resistor') {
     return (
-      <View style={[styles.resistor, { width, borderColor: theme.wire, backgroundColor: theme.surface }]}>
-        <Text style={{ color: theme.ink, fontSize, fontWeight: '700' }}>{label}</Text>
+      <View style={[styles.resistor, { width, borderColor: color, backgroundColor: theme.bg }]}>
+        <Text style={{ color, fontSize, fontWeight: '700' }}>{label}</Text>
       </View>
     );
   }
   return (
     <View style={styles.capBox}>
-      <Text style={[styles.capLabel, { color: theme.ink, fontSize }]}>{label}</Text>
-      <View style={[styles.plate, { backgroundColor: theme.wire }]} />
+      <Text style={[styles.capLabel, { color, fontSize }]}>{label}</Text>
+      <View style={[styles.plate, { backgroundColor: color }]} />
       <View style={styles.plateGap} />
-      <View style={[styles.plate, { backgroundColor: theme.wire }]} />
+      <View style={[styles.plate, { backgroundColor: color }]} />
     </View>
   );
 }
@@ -53,35 +54,44 @@ function Wire({ color, fixed }: { color: string; fixed?: number }) {
 
 export function ConnectionDiagram({ kind, count, component, prefix, caption, theme }: Props) {
   const items = Array.from({ length: count }, (_, i) => `${prefix}${i + 1}`);
+  const palette = [theme.wire, theme.lil, theme.pea, theme.ros];
   const small = count > 5;
   const seriesWidth = count <= 3 ? 46 : count <= 5 ? 36 : 28;
-  const dot = <View style={[styles.dot, { backgroundColor: theme.volt, borderColor: theme.ink }]} />;
+  const wireColor = theme.ink;
+  const dot = <View style={[styles.dot, { backgroundColor: theme.volt, borderColor: wireColor }]} />;
   const word = kind === 'serie' ? 'en serie' : 'en paralelo';
   const noun = component === 'resistor' ? 'resistencias' : 'capacitores';
 
   return (
     <View
-      style={[styles.wrap, { backgroundColor: theme.bg, borderColor: theme.line }]}
+      style={[styles.wrap, { backgroundColor: theme.glass, borderColor: theme.glassLine }]}
       accessible
       accessibilityLabel={`Diagrama de ${count} ${noun} ${word}`}
     >
       {kind === 'serie' ? (
         <View style={styles.seriesRow}>
           {dot}
-          {items.map((label) => (
+          {items.map((label, idx) => (
             <React.Fragment key={label}>
-              <Wire color={theme.ink} />
-              <Symbol component={component} label={label} width={seriesWidth} small={small} theme={theme} />
+              <Wire color={wireColor} />
+              <Symbol
+                component={component}
+                label={label}
+                width={seriesWidth}
+                small={small}
+                color={palette[idx % 4]}
+                theme={theme}
+              />
             </React.Fragment>
           ))}
-          <Wire color={theme.ink} />
+          <Wire color={wireColor} />
           {dot}
         </View>
       ) : (
         <View style={styles.parRow}>
           <View style={styles.termCol}>
             {dot}
-            <Wire color={theme.ink} fixed={12} />
+            <Wire color={wireColor} fixed={12} />
           </View>
           <View style={styles.branches}>
             {items.map((label, idx) => {
@@ -89,17 +99,24 @@ export function ConnectionDiagram({ kind, count, component, prefix, caption, the
               const railBottom = idx === count - 1 ? '50%' : 0;
               return (
                 <View key={label} style={[styles.branch, component === 'capacitor' && styles.branchCap]}>
-                  <View style={[styles.rail, { left: 0, top: railTop, bottom: railBottom, backgroundColor: theme.ink }]} />
-                  <View style={[styles.rail, { right: 0, top: railTop, bottom: railBottom, backgroundColor: theme.ink }]} />
-                  <Wire color={theme.ink} />
-                  <Symbol component={component} label={label} width={56} small={small} theme={theme} />
-                  <Wire color={theme.ink} />
+                  <View style={[styles.rail, { left: 0, top: railTop, bottom: railBottom, backgroundColor: wireColor }]} />
+                  <View style={[styles.rail, { right: 0, top: railTop, bottom: railBottom, backgroundColor: wireColor }]} />
+                  <Wire color={wireColor} />
+                  <Symbol
+                    component={component}
+                    label={label}
+                    width={56}
+                    small={small}
+                    color={palette[idx % 4]}
+                    theme={theme}
+                  />
+                  <Wire color={wireColor} />
                 </View>
               );
             })}
           </View>
           <View style={styles.termCol}>
-            <Wire color={theme.ink} fixed={12} />
+            <Wire color={wireColor} fixed={12} />
             {dot}
           </View>
         </View>
@@ -110,7 +127,7 @@ export function ConnectionDiagram({ kind, count, component, prefix, caption, the
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 10, marginTop: 10 },
+  wrap: { borderWidth: 1, borderRadius: 22, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, marginTop: 10 },
   seriesRow: { flexDirection: 'row', alignItems: 'center', height: 54, paddingTop: 10 },
   parRow: { flexDirection: 'row', alignItems: 'center' },
   termCol: { flexDirection: 'row', alignItems: 'center' },
@@ -119,7 +136,7 @@ const styles = StyleSheet.create({
   branchCap: { height: 50 },
   rail: { position: 'absolute', width: WIRE },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
-  resistor: { height: 22, borderWidth: 2, borderRadius: 3, alignItems: 'center', justifyContent: 'center' },
+  resistor: { height: 22, borderWidth: 2, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   capBox: { width: 17, height: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   capLabel: { position: 'absolute', top: -16, left: -14, right: -14, textAlign: 'center', fontWeight: '700' },
   plate: { width: 3, height: 22 },

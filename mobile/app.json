@@ -2,10 +2,10 @@
   "expo": {
     "name": "Bitácora Eléctrica",
     "slug": "bitacora-electrica",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.parker233.bitacoraelectrica",
