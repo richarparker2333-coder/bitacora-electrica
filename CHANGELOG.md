@@ -2,6 +2,18 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.6 — Noticias como portada de periódico (2026-12-19)
+- Noticias rediseñada como una página de noticias en el celular: cabecera con el nombre de la sección y la fecha de hoy, líneas separadoras y menú de categorías.
+- Menú de categorías (Todas, Honduras, Solar, Eólica, Industria) que filtra los titulares. Cada categoría tiene su color y su símbolo.
+- Noticia principal grande, con su categoría, titular en letra de periódico, medio, hora relativa ("hace 3 h") y "Leer artículo".
+- Lista "Últimas noticias" con cuadro de color y símbolo a un lado, porque la fuente no trae fotos.
+- Se ocultan los titulares repetidos de distintos medios que cuentan la misma noticia.
+- Botón redondo de actualizar arriba, y al final el número de titulares y la última actualización.
+- Categoría nueva **Hidro** (energía hidroeléctrica) junto a Honduras, Solar, Eólica e Industria. Las pestañas están siempre, aunque no tengan noticias todavía.
+- Selector de ámbito en Honduras: **Nacional** o **por municipio**. El selector trae los 18 departamentos con sus municipios principales, y también deja escribir cualquier lugar. Si no hay noticias recientes de ese lugar, las pide en el momento.
+- Buscador por tema, región o medio, con el mismo estilo. Muestra cuántos resultados hay y tiene el botón "Buscar en línea" para traer noticias nuevas de ese texto.
+- Supabase: migración 003 (columna `region` y tabla `fetch_log`) y función `fetch-news` actualizada con los modos de región y búsqueda. Hay que ejecutar la migración y volver a desplegar la función.
+
 ## 1.5 — Nuevo diseño oscuro con turquesa (2026-12-18)
 - Tema oscuro con acentos turquesa en toda la app (fondo oscuro, tarjetas con relieve, botones turquesa). Ahora siempre se ve en oscuro.
 - Cada magnitud tiene su color en la calculadora: voltaje turquesa, corriente lila, resistencia durazno y potencia rosa.

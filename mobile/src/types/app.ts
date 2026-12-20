@@ -48,6 +48,7 @@ export interface NewsItem {
   source: string | null;
   url: string;
   category: string | null;
+  region: string | null;
   published_at: string | null;
   fetched_at: string;
 }
