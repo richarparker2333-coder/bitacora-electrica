@@ -2,6 +2,15 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.9 — Normativa eléctrica (NEC y otros) (2026-12-22)
+- La pestaña **Ejemplos** se reemplaza por **Normativa** (NEC y otros). Se quitan los ejemplos de mediciones; los registros ya guardados no se pierden.
+- Consulta por organismo (NFPA, IEC, IEEE, Honduras), norma, edición, categoría, tipo de contenido y especialidad. Buscador sin acentos con filtros combinables.
+- Cada artículo muestra organismo, norma, edición, número de artículo, fuente, tipo de contenido y estado de verificación. Las explicaciones se marcan como originales (no oficiales) y se separan en explicación, ejemplo educativo y notas técnicas.
+- Contenido de partida: 20 referencias del NEC 2026 (a nivel de artículo, sin texto protegido; numeración pendiente de verificar), 10 explicaciones originales y 4 documentos oficiales de Honduras abiertos y verificados (LGIE, Ley de la ENEE, CREE-25-2022 y CREE-64-2023). IEC e IEEE quedan registradas como normas, sin ediciones todavía.
+- Licenciamiento: no se almacena texto de NFPA, IEC ni IEEE. El contenido marcado como licenciado solo se muestra con una licencia activa y sesión iniciada.
+- Supabase: migración 007 (14 tablas, RLS, tabla de administradores, búsqueda de texto completo con pg_trgm y `search_standards`). Incluye reversa en `supabase/rollback/`. Probada en un Postgres de prueba, dos veces seguidas. La app funciona igual si la migración no se ha ejecutado.
+- Pendiente (v1.10): arquitectura de proveedores API (NFPA, IEC, IEEE) en estado `pending`.
+
 ## 1.8 — Datos: Ingeniería eléctrica, Electrónica e Instalaciones (2026-12-22)
 - 24 datos nuevos (de 22 a 46): 8 en Ingeniería eléctrica, 8 en Electrónica y 8 en Instalaciones eléctricas, la mitad curiosidades y la mitad fichas técnicas.
 - Investigación con ChatGPT, revisada antes de cargarla. Las cifras y normas se citan sin números de artículo.

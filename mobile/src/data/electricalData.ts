@@ -67,7 +67,7 @@ export interface HomeTileItem {
 
 export const HOME_TILES: HomeTileItem[] = [
   { key: 'dia', title: 'Registros', subtitle: 'Guarda tus mediciones día por día', badge: 'LOG' },
-  { key: 'ej', title: 'Ejemplos', subtitle: 'Mediciones típicas listas para guardar', badge: 'EJ' },
+  { key: 'ej', title: 'Normativa', subtitle: 'NEC y otros: consulta de normas', badge: 'NM' },
   { key: 'calc', title: 'Calculadora', subtitle: 'Ohm, potencia, transformadores, motores y más', badge: 'Ω' },
   { key: 'not', title: 'Noticias', subtitle: 'Titulares recientes sobre electricidad', badge: 'NEWS' },
   { key: 'dat', title: 'Datos', subtitle: 'Ideas e investigaciones de la comunidad', badge: 'IDEA' },

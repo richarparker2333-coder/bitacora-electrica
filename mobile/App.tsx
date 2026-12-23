@@ -10,12 +10,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import { EXAMPLE_MEASUREMENTS, HOME_TILES } from './src/data/electricalData';
+import { HOME_TILES } from './src/data/electricalData';
 import { APP_VERSION } from './src/version';
 import { isSupabaseConfigured } from './src/lib/supabase';
 import { CalculatorScreen } from './src/screens/CalculatorScreen';
 import { CommunityPlaceholderScreen } from './src/screens/CommunityPlaceholderScreen';
 import { FactsScreen } from './src/screens/FactsScreen';
+import { StandardsScreen } from './src/screens/StandardsScreen';
 import { LogScreen } from './src/screens/LogScreen';
 import { NewsScreen } from './src/screens/NewsScreen';
 import { DARK_THEME } from './src/theme/colors';
@@ -140,33 +141,7 @@ export default function App() {
           />
         ) : null}
 
-        {tab === 'ej' ? (
-          <View>
-            <Text style={[styles.sectionTitle, { color: theme.ink }]}>Ejemplos</Text>
-            <Text style={[styles.hint, { color: theme.muted }]}>
-              Mediciones típicas de mantenimiento listas para guardar en hoy.
-            </Text>
-            {EXAMPLE_MEASUREMENTS.map((ex) => (
-              <View
-                key={`${ex.tipo}-${ex.equipo}`}
-                style={[styles.exCard, { backgroundColor: theme.surface, borderColor: theme.line }]}
-              >
-                <Text style={[styles.exType, { color: theme.muted }]}>{ex.tipo}</Text>
-                <Text style={[styles.exVal, { color: theme.ink }]}>
-                  {ex.valor} {ex.unidad}
-                </Text>
-                <Text style={[styles.exEq, { color: theme.ink }]}>{ex.equipo}</Text>
-                <Text style={[styles.exNote, { color: theme.muted }]}>{ex.nota}</Text>
-                <Pressable
-                  onPress={() => addMeasurement(ex)}
-                  style={[styles.smBtn, { backgroundColor: theme.wire }]}
-                >
-                  <Text style={[styles.smBtnText, { color: theme.wireInk }]}>Guardar en hoy</Text>
-                </Pressable>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        {tab === 'ej' ? <StandardsScreen theme={theme} /> : null}
 
         {tab === 'calc' ? <CalculatorScreen theme={theme} /> : null}
 
@@ -214,12 +189,6 @@ const styles = StyleSheet.create({
   tileTitle: { fontSize: 17, fontWeight: '700', marginTop: 4 },
   tileSub: { fontSize: 13, lineHeight: 18 },
   sectionTitle: { fontSize: 22, fontWeight: '700', marginBottom: 4 },
-  exCard: { borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 10 },
-  exType: { fontSize: 13 },
-  exVal: { fontSize: 22, fontWeight: '700', marginVertical: 2 },
-  exEq: { fontWeight: '600' },
-  exNote: { fontSize: 13, marginTop: 2 },
-  smBtn: { alignSelf: 'flex-start', paddingHorizontal: 14, minHeight: 38, borderRadius: 10, justifyContent: 'center', marginTop: 10 },
   smBtnText: { fontSize: 14, fontWeight: '600' },
   toast: { position: 'absolute', alignSelf: 'center', bottom: 32, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 99 },
   toastText: { fontSize: 14, fontWeight: '600' },
