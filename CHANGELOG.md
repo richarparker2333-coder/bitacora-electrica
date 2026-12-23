@@ -2,6 +2,17 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.7 — Biblioteca técnica de Datos (2026-12-22)
+- Datos reorganizada como biblioteca técnica: **12 categorías** (Ingeniería eléctrica, Máquinas eléctricas, Transformadores, Instalaciones, Protecciones, Electrónica, Electrónica digital, Automatización y control, Mediciones, Mantenimiento industrial, Fenómenos electromagnéticos y Energías renovables) y dos tipos de contenido: **curiosidades** y **fichas técnicas**.
+- Filtros que se combinan entre sí: buscador + tipo (Todo, Curiosidades, Fichas técnicas) + categoría + ★ Guardados. Ejemplo: Curiosidades + Transformadores.
+- Las categorías sin datos se ven atenuadas. Los números de cada selector se ajustan a los filtros activos.
+- Tarjetas distintas según el tipo: las curiosidades con franja de color y letra de periódico; las fichas técnicas con encabezado de ficha y marco de color.
+- Vista predeterminada con todo el contenido y el **Dato del día**. Se conservan ★ Guardados, "Otro dato" y Compartir.
+- Estado vacío con botón "Limpiar filtros", indicador de carga y aviso con "Reintentar" si falla la nube. Si Supabase no responde, se usan los datos incluidos en la app.
+- 13 datos nuevos (de 9 a 22), ya clasificados. Los 9 anteriores se conservan y se clasifican por categoría y tipo.
+- Supabase: migración 005 (tabla `fact_categories`, columnas `categoria_id` y `tipo` en `facts`, índices, lectura pública y clasificación). Incluye script de reversa en `supabase/rollback/`. La app funciona igual si la migración todavía no se ejecutó.
+- No se modificaron Registros, Ejemplos, Calculadora, Noticias, Reels ni la comunidad.
+
 ## 1.6 — Noticias como portada de periódico (2026-12-19)
 - Noticias rediseñada como una página de noticias en el celular: cabecera con el nombre de la sección y la fecha de hoy, líneas separadoras y menú de categorías.
 - Menú de categorías (Todas, Honduras, Solar, Eólica, Industria) que filtra los titulares. Cada categoría tiene su color y su símbolo.
