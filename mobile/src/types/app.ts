@@ -1,4 +1,4 @@
-export type TabKey = 'home' | 'dia' | 'ej' | 'calc' | 'not' | 'dat' | 'reel';
+export type TabKey = 'home' | 'dia' | 'ej' | 'calc' | 'not' | 'dat' | 'reel' | 'cuenta';
 
 export type PostKind = 'idea' | 'research' | 'photo' | 'reel';
 

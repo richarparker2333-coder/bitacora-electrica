@@ -2,6 +2,16 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.10 — Cuenta: inicio de sesión y registro (2026-12-22)
+- Acceso obligatorio: al abrir la app sin sesión aparece **Iniciar sesión**. La sesión se guarda en el teléfono y se renueva sola.
+- Pantallas nuevas: iniciar sesión, crear cuenta, código de verificación por correo (6 dígitos), recuperar contraseña con código, contraseña nueva y **Cuenta** (toca el rayo de arriba a la derecha) con cerrar sesión.
+- Validaciones: correo con formato válido; contraseña de 8 a 72 caracteres con letra y número (con lista en vivo) y campo de confirmación; usuario de 3 a 20 caracteres (letras, números y _) con aviso de si está disponible; código de 6 dígitos.
+- Mensajes de error en español para credenciales incorrectas, correo ya registrado, código incorrecto o vencido, demasiadas solicitudes y falta de internet. Nunca se muestran textos técnicos.
+- Protecciones: bloqueo de 30 s tras 5 contraseñas incorrectas, espera de 60 s para pedir otro código, botones que no se pueden tocar dos veces, y la recuperación de contraseña no revela si un correo existe.
+- Si Supabase no está configurado, la app sigue en modo local y no pide cuenta.
+- Sin migración de base de datos: el perfil se crea con el trigger que ya existía. Requiere editar 2 plantillas de correo en Supabase (ver `supabase/AUTH_CONFIG.md`).
+- No se modificó ninguna otra pantalla.
+
 ## 1.9 — Normativa eléctrica (NEC y otros) (2026-12-22)
 - La pestaña **Ejemplos** se reemplaza por **Normativa** (NEC y otros). Se quitan los ejemplos de mediciones; los registros ya guardados no se pierden.
 - Consulta por organismo (NFPA, IEC, IEEE, Honduras), norma, edición, categoría, tipo de contenido y especialidad. Buscador sin acentos con filtros combinables.

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   SafeAreaView,
@@ -10,11 +11,14 @@ import {
   Text,
   View,
 } from 'react-native';
+import { AuthProvider, useAuth } from './src/auth/AuthContext';
 import { HOME_TILES } from './src/data/electricalData';
 import { APP_VERSION } from './src/version';
 import { isSupabaseConfigured } from './src/lib/supabase';
 import { CalculatorScreen } from './src/screens/CalculatorScreen';
 import { CommunityPlaceholderScreen } from './src/screens/CommunityPlaceholderScreen';
+import { AccountScreen } from './src/screens/AccountScreen';
+import { AuthGate } from './src/screens/auth/AuthGate';
 import { FactsScreen } from './src/screens/FactsScreen';
 import { StandardsScreen } from './src/screens/StandardsScreen';
 import { LogScreen } from './src/screens/LogScreen';
@@ -32,6 +36,37 @@ function getTodayKey(): string {
 }
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <Root />
+    </AuthProvider>
+  );
+}
+
+// El acceso es obligatorio cuando hay conexión con Supabase configurada
+function Root() {
+  const { enabled, loading, session, recovering } = useAuth();
+  const theme = DARK_THEME;
+  if (enabled && loading) {
+    return (
+      <View style={[styles.splash, { backgroundColor: theme.bg }]}>
+        <StatusBar style="light" />
+        <ActivityIndicator color={theme.wire} size="large" />
+      </View>
+    );
+  }
+  if (enabled && (!session || recovering)) {
+    return (
+      <View style={[styles.safe, { backgroundColor: theme.bg }]}>
+        <StatusBar style="light" />
+        <AuthGate theme={theme} />
+      </View>
+    );
+  }
+  return <AppContent />;
+}
+
+function AppContent() {
   const theme = DARK_THEME;
 
   const [tab, setTab] = useState<TabKey>('home');
@@ -92,9 +127,14 @@ export default function App() {
               {(isSupabaseConfigured ? 'Modo en línea · Comunidad activa' : 'Tus mediciones, día por día') + ' · v' + APP_VERSION}
             </Text>
           </View>
-          <View style={[styles.bolt, { backgroundColor: theme.volt }]}>
+          <Pressable
+            onPress={() => setTab('cuenta')}
+            accessibilityRole="button"
+            accessibilityLabel="Mi cuenta"
+            style={[styles.bolt, { backgroundColor: theme.volt }]}
+          >
             <Text style={styles.boltIcon}>⚡</Text>
-          </View>
+          </Pressable>
         </View>
 
         {tab !== 'home' ? (
@@ -147,6 +187,7 @@ export default function App() {
 
         {tab === 'not' ? <NewsScreen theme={theme} /> : null}
         {tab === 'dat' ? <FactsScreen theme={theme} /> : null}
+        {tab === 'cuenta' ? <AccountScreen theme={theme} /> : null}
         {tab === 'reel' ? <CommunityPlaceholderScreen tab="reel" theme={theme} /> : null}
       </ScrollView>
 
@@ -160,6 +201,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  splash: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   safe: { flex: 1, paddingTop: Platform.OS === 'android' ? 28 : 0 },
   container: { padding: 16, paddingBottom: 48 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
