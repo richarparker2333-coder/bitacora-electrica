@@ -2,6 +2,12 @@
 
 Cada entrega lleva un número. La versión actual se ve en el encabezado de la app (por ejemplo, "v1.1").
 
+## 1.8 — Datos: Ingeniería eléctrica, Electrónica e Instalaciones (2026-12-22)
+- 24 datos nuevos (de 22 a 46): 8 en Ingeniería eléctrica, 8 en Electrónica y 8 en Instalaciones eléctricas, la mitad curiosidades y la mitad fichas técnicas.
+- Investigación con ChatGPT, revisada antes de cargarla. Las cifras y normas se citan sin números de artículo.
+- Ya vienen incluidos en la app. Migración opcional 006 para tenerlos también en Supabase (requiere la 005).
+- No se modificó ninguna otra pantalla.
+
 ## 1.7 — Biblioteca técnica de Datos (2026-12-22)
 - Datos reorganizada como biblioteca técnica: **12 categorías** (Ingeniería eléctrica, Máquinas eléctricas, Transformadores, Instalaciones, Protecciones, Electrónica, Electrónica digital, Automatización y control, Mediciones, Mantenimiento industrial, Fenómenos electromagnéticos y Energías renovables) y dos tipos de contenido: **curiosidades** y **fichas técnicas**.
 - Filtros que se combinan entre sí: buscador + tipo (Todo, Curiosidades, Fichas técnicas) + categoría + ★ Guardados. Ejemplo: Curiosidades + Transformadores.

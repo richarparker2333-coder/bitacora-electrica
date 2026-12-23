@@ -1,5 +1,6 @@
 // Biblioteca técnica de Datos (v1.7): categorías, clasificación y mezcla de datos de Supabase con los incluidos en la app.
 import type { FactCategory, ColorKey, FactType, LibraryFact, RemoteCategoryRow, RemoteFactRow } from '../types/facts';
+import { BATCH_2 } from './factsBatch2';
 import { FALLBACK_FACTS } from './electricalData';
 
 export const FALLBACK_CATEGORIES: FactCategory[] = [
@@ -58,6 +59,9 @@ export const FACT_CLASSIFICATION: Record<string, { cat: string; tipo: FactType }
   "pinza-un-conductor": { cat: "mediciones-electricas", tipo: "curiosidad" },
   "resistencia-temperatura": { cat: "mediciones-electricas", tipo: "ficha_tecnica" },
 };
+
+// Los datos del lote 2 se clasifican con su propia categoría y tipo
+for (const b of BATCH_2) FACT_CLASSIFICATION[b.slug] = { cat: b.categoria, tipo: b.tipo };
 
 interface BaseFact {
   slug: string;
@@ -199,6 +203,7 @@ export function buildLibrary(
 
   for (const r of remoteFacts) add(r, r.id, r.categoria_id, r.tipo, true);
   for (const n of NEW_FACTS) add(n, n.slug, null, null, false);
+  for (const n of BATCH_2) add(n, n.slug, null, null, false);
   for (const f of FALLBACK_FACTS) add({ slug: f.id, titulo: f.titulo, texto: f.texto, tema: f.tema, origen: f.origen }, f.id, null, null, false);
   return { facts, categories };
 }
